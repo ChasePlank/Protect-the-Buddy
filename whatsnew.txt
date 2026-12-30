@@ -1,0 +1,3 @@
+Magnets drag your tool out of place from wave 12, metal tools most
+Tools pass straight over Buddy instead of being pushed around him
+The game can now update itself

@@ -6,7 +6,19 @@ Buddy is a patchwork ragdoll who runs around in a panic while tomatoes, anvils, 
 
 ## Play it
 
-Open `index.html` in a browser. There is nothing to install or build.
+- **Android:** get `protect-the-buddy.apk` from the [latest release](https://github.com/ChasePlank/protect-the-buddy/releases/latest) and open it. Android asks you to allow installs from your browser the first time.
+- **Computer:** get `protect-the-buddy.zip` from the same page, unzip it and open `index.html`. It plays offline.
+
+### Updates
+
+The game checks GitHub when it starts. When there is a new version, the **Menu** button in the shop turns into **Update**. It downloads there and starts after a restart. Progress is kept, and if an update won't start, the game goes back to the version that came with the app.
+
+### Releasing an update
+
+1. Change the game and list what's new in `whatsnew.txt`, one line each.
+2. Push to `main`. The "Publish update" action raises the version number, and installed copies offer the update a few minutes later.
+
+The app itself only needs rebuilding if something in `android/` changes. Unless you add the secrets `KEYSTORE_BASE64` and `KEYSTORE_PASS` (a keystore with the alias `buddy`), each build is signed with a new key, and Android won't install it over an older one. Copy your save code first, then uninstall and reinstall.
 
 ## How it works
 
@@ -27,8 +39,11 @@ There are 20 tools, 5 armors, 4 helpers, 5 gadgets, 83 cosmetics, 13 attacks and
 | `js/art.js` | Every drawing (all art is code, no image files) |
 | `js/game.js` | Rules, ragdoll physics, shop, saving |
 | `style.css` | Menus and buttons |
+| `js/boot.js`, `js/update.js` | Starting the newest version, updates, save codes |
 | `voice/` | Where voice files go |
+| `android/` | The Android app around the game |
+| `whatsnew.txt` | Update notes shown in the game |
 
-Progress is saved in the browser you play in.
+Progress is saved on the device you play on. The Menu has a save code to move it to another one.
 
 The character, art and sounds are original. This project is not affiliated with Kick the Buddy.

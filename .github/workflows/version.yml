@@ -1,0 +1,23 @@
+name: Publish update
+# When the game's files change on main, raise the version number so every installed copy is offered the update.
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'style.css', 'js/**', 'voice/**', 'whatsnew.txt']
+permissions:
+  contents: write
+concurrency: version
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: node tools/release.mjs
+      - run: |
+          git add version.json js/version.js
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Version $(node -p "require('./version.json').build")"
+          git push

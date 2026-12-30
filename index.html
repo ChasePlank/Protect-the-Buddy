@@ -16,14 +16,20 @@
 <div id="belt" hidden></div>
 <div id="bar" hidden></div>
 <section id="panel">
- <div><h1 id="ttl">Protect the Buddy</h1><p id="sub">Everything wants to squash him. Drag your tool to stop it.</p></div>
+ <div class="top"><div><h1 id="ttl">Protect the Buddy</h1><p id="sub">Everything wants to squash him. Drag your tool to stop it.</p></div><button id="menu">Menu</button></div>
  <div id="tabs" role="tablist"></div>
  <div id="subs" hidden></div>
  <div id="list"></div>
  <button id="go" class="big">Start wave 1</button>
 </section>
+<div id="sheet" hidden><div class="card">
+ <div class="top"><h2>Menu</h2><button id="shut">Close</button></div>
+ <h3 id="ver">Version</h3><div id="upd"></div>
+ <h3>Move your progress</h3><p>Copy a save code here, then paste it into the game on another device.</p>
+ <textarea id="code" rows="2" spellcheck="false" autocomplete="off" aria-label="Save code" placeholder="Save code"></textarea>
+ <div class="two"><button id="scopy">Copy save code</button><button id="sload">Load</button></div><p id="smsg" role="status"></p>
+</div></div>
 <div id="pause" hidden><h2>Paused</h2><button id="res">Keep guarding</button><button id="quit">Back to the shop</button></div>
-<script src="js/data.js"></script>
-<script src="js/art.js"></script>
-<script src="js/game.js"></script>
+<script src="js/version.js"></script>
+<script src="js/boot.js"></script>
 </body></html>

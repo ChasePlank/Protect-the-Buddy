@@ -1,0 +1,30 @@
+name: Build Android app
+# Builds the installable app and puts it on the Releases page. Only needed when the app shell changes:
+# game updates reach installed copies through "Publish update" instead.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
+concurrency: android
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.jks"; export KEYSTORE_FILE="$RUNNER_TEMP/key.jks"; fi
+          android/build.sh "$GITHUB_RUN_NUMBER" protect-the-buddy.apk
+          git archive --format=zip --prefix=protect-the-buddy/ -o protect-the-buddy.zip HEAD index.html style.css js voice version.json README.md
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "**Android:** download \`protect-the-buddy.apk\` and open it." "**Computer:** download \`protect-the-buddy.zip\`, unzip it and open \`index.html\`." "" "After that, the game tells you when there is an update and downloads it from its own menu." > notes.md
+          gh release create "app-$GITHUB_RUN_NUMBER" protect-the-buddy.apk protect-the-buddy.zip --target "$GITHUB_SHA" --title "Protect the Buddy, app $GITHUB_RUN_NUMBER" --notes-file notes.md --latest

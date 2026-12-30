@@ -18,7 +18,7 @@ function tone(f,t,ty='square',v=.08,to=f,dl=0){if(!AC||S.mute)return;const o=AC.
 function noise(t,v=.2,f=900){if(!AC||S.mute)return;const b=AC.createBuffer(1,AC.sampleRate*t,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type='lowpass';q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()}
 const SFX={block(c){tone(260+Math.min(c,20)*28,.1,'triangle',.18,420+Math.min(c,20)*34)},smack(){noise(.09,.3,2600);tone(620,.14,'square',.06,980)},weak(){tone(150,.2,'sawtooth',.09,70)},hurt(){noise(.1,.35,700);tone(200,.12,'triangle',.16,90)},boom(){noise(.5,.5,500);tone(110,.4,'sine',.25,34)},buy(){tone(660,.09,'square',.06);tone(990,.16,'square',.06,990,.08)},gem(){[1046,1318,1568].forEach((f,i)=>tone(f,.16,'triangle',.12,f,i*.07))},win(){[523,659,784,1046].forEach((f,i)=>tone(f,.18,'square',.06,f,i*.1))},ko(){[440,370,311,220].forEach((f,i)=>tone(f,.28,'triangle',.14,f*.9,i*.18))},zap(){tone(1400,.12,'sawtooth',.05,260)},honk(){tone(330,.16,'sawtooth',.08,280)},horn(){tone(420,.7,'sawtooth',.14,400);tone(530,.7,'sawtooth',.1,505)},snap(){noise(.18,.5,3200);tone(300,.3,'square',.09,60)}};
 let voiceBusy=0;
-function talk(ev,odds=1,d=1.5){if(Math.random()>odds)return;G.say={t:pick(LINES[ev]),d};const v=VOICE[ev];if(v.length&&!S.mute&&performance.now()>voiceBusy){voiceBusy=performance.now()+900;const a=new Audio(pick(v));a.play().catch(()=>{})}}
+function talk(ev,odds=1,d=1.5){if(Math.random()>odds)return;G.say={t:pick(LINES[ev]),d};const v=VOICE[ev];if(v.length&&!S.mute&&performance.now()>voiceBusy){voiceBusy=performance.now()+900;const p=pick(v),a=new Audio(self.BOOT?.media[p]||p);a.play().catch(()=>{})}}
 /* ---------- view ---------- */
 let W=400,H=700,sc=1,FY=300,wall=null,wallKey='';
 const G={mode:'shop',t:0,atk:[],fx:[],txt:[],queue:0,next:0,combo:0,earn:0,boss:null,bub:0,slow:0,shake:0,room:0,fresh:null,say:null,ko:0,end:0,fear:0};
@@ -298,6 +298,8 @@ const setPause=v=>{if(v&&G.mode==='shop')return;paused=v;$('pause').hidden=!v};
 $('pz').onclick=()=>setPause(true);$('res').onclick=()=>setPause(false);$('quit').onclick=()=>{setPause(false);if(S.hp<=0)S.hp=S.start?.hp||100;$('ttl').textContent='Taking a breather';$('sub').textContent='Your coins are safe. ';toShop()};
 addEventListener('visibilitychange',()=>{if(document.hidden){save();setPause(true)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')setPause(!paused);const i='12345'.indexOf(e.key);if(i>=0&&!paused&&G.mode==='play')useGadget(GADG[i].id)});
+/* Android's Back button: true means the game used it */
+self.onBack=()=>{if(!$('sheet').hidden){$('sheet').hidden=true;return true}if(G.mode!=='shop'){setPause(!paused);return true}save();return false};
 /* pointers: one that lands on Buddy carries him, any other drives the tool. With two fingers you can do both at once. */
 let grabId=null,toolId=null;
 const spot=e=>[e.clientX/sc,e.clientY/sc];
@@ -308,9 +310,9 @@ cv.addEventListener('pointerdown',e=>{wake();try{cv.setPointerCapture(e.pointerI
 cv.addEventListener('pointermove',e=>{if(e.pointerId===grabId){[P.gx,P.gy]=spot(e)}else if(e.pointerId===toolId||e.pointerType!=='touch')moveTool(e)});
 const up=e=>{if(e.pointerId===grabId){grabId=null;B.grab=false}if(e.pointerId===toolId)toolId=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- loop ---------- */
-let last=0,hudK='';
+let last=0,hudK='',started=false;
 function hud(){const k=[Math.ceil(S.hp),S.coins,S.gems].join();if(k===hudK)return;hudK=k;$('hp').style.transform=`scaleX(${S.hp/100})`;$('hp').style.background=S.hp>60?'#6fce5a':S.hp>30?'#f7a92b':'#f0503e';$('hpt').textContent='Buddy '+Math.ceil(S.hp);$('coins').textContent=S.coins>99999?Math.floor(S.coins/1000)+'k':S.coins.toLocaleString();$('gems').innerHTML=GEM+S.gems}
 function tick(real){const ts=(G.slow>0?.38:1)*(G.mode==='ko'?.5:1);for(let i=0;i<2;i++)step(real*ts/2,real/2)}
-function frame(t){requestAnimationFrame(frame);const real=clamp((t-last)/1000,.001,.034);last=t;if(!paused)tick(real);paint();hud()}
+function frame(t){requestAnimationFrame(frame);const real=clamp((t-last)/1000,.001,.034);last=t;if(!paused)tick(real);paint();hud();if(!started){started=true;self.BOOT?.ok()}}
 function boot(d){merge(d);if(S.hp<=0)S.hp=S.start?.hp||100;G.room=Math.floor((S.w-1)/5);if(S.w>1){$('ttl').textContent='Welcome back';$('sub').textContent=`Buddy has survived ${S.best} waves with you.`}ui();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
