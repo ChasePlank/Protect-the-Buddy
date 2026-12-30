@@ -51,14 +51,30 @@ const ring=(a,b,r,c)=>G.fx.push({x:a,y:b,ring:r,l:.3,c,vx:0,vy:0}),bolt=(a,b,c,d
 function bank(n,a,b){n=Math.round(n);S.coins+=n;G.earn+=n;pop(a,b,'+'+n,'#ffe25a',19)}
 function wear(n){const i=S.inv[S.sh];if(!i)return;i.hp-=n;if(i.hp<=0){const t=toolOf(S.sh);burst(D.x,D.y,'#c5d0d8',16,280);burst(D.x,D.y,'#ffe25a',8,200);SFX.snap();G.shake=9;pop(D.x,D.y-26,t.n+(t.gem?' needs repair!':' broke!'),'#ff8d7d',22);talk('broke');if(i.n>1){i.n--;i.hp=t.dur}else if(t.gem)i.hp=0;else delete S.inv[S.sh];S.sh='';G.broke=1;belt()}else beltHp()}
 const wearOf=d=>1+d.dmg*.2+d.h*.9;
-function spawn(k,src){const d=ATK[k],o={k,t:0,x:0,y:0,vx:0,vy:0,a:0,warn:d.warn||0,dmg:d.dmg*(1+S.w*.014),st:'in',ph:rnd(0,9)},e=Math.random();
+/* Endless mode: no waves or bosses, difficulty follows the clock instead. Every 25 seconds counts as one wave harder, starting from the easiest. */
+const CHUNK=300,lvl=()=>G.endless?1+G.time/25:S.w,payRate=()=>G.endless?.5+Math.floor(G.time/60)*.05:1,chunkGems=n=>2+n*2,clockText=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function startEndless(){wake();S.mid=1;S.start={hp:S.hp,marks:S.marks.map(m=>({...m}))};
+ Object.assign(G,{mode:'play',endless:true,time:0,minute:0,met:1,atk:[],queue:Infinity,gap:1.7,next:1.4,combo:0,earn:0,gems:0,bub:0,slow:0,boss:null,ko:0,end:0,sent:9,fresh:null,room:0});
+ banner('Endless',tool().w?'Hold out as long as you can':'No tool equipped!');resetPlay();ui()}
+function endless(dt){G.time+=dt;const L=lvl(),t=G.time;
+ G.gap=L<20?1.7-(L-1)*.062:Math.max(.26,.52-(L-20)*.011);
+ const kinds=Object.keys(ATK).sort((a,b)=>ATK[a].from-ATK[b].from),met=kinds.filter(k=>ATK[k].from<=L).length;if(met>G.met){G.met=met;banner('New: '+ATK[kinds[met-1]].n,'')}
+ const room=Math.floor(t/120);if(room!==G.room)G.room=room;
+ const m=Math.floor(t/60);if(m>G.minute){G.minute=m;const c=25+m*20;S.coins+=c;G.earn+=c;pop(W/2,FY*.34,m+(m>1?' minutes: +':' minute: +')+c,'#ffe25a',26);SFX.buy();
+  if(m%2===0){const id=m%4===0?'soup':'tape';S.g[id]++;pop(W/2,FY*.34+34,'Free '+(id==='soup'?'soup!':'duct tape!'),'#9be37f',22);ui()}
+  if(m*60%CHUNK===0){const g=chunkGems(m*60/CHUNK);S.gems+=g;G.gems+=g;SFX.gem();banner('+'+g+' gems',m+' minutes survived');for(let i=0;i<g;i++)G.fx.push({gem:1,x:W/2,y:FY*.3,vx:rnd(-170,170),vy:rnd(-260,-80),l:1.7,c:''})}
+  S.mid=Math.floor(t);save()}}
+function endRun(){delete S.mid;const t=G.time,best=S.endless||0,rec=t>best+.5;S.endless=Math.max(best,Math.floor(t));S.hp=S.start?.hp||100;S.marks=S.start?.marks||[];
+ $('ttl').textContent=rec&&best?'New endless record: '+clockText(t):'You lasted '+clockText(t);
+ $('sub').textContent=`Earned ${G.earn.toLocaleString()} coins${G.gems?` and ${G.gems} gems`:''}. ${rec?'':'Best: '+clockText(best)+'. '}${G.gems?'':'Gems start at 5 minutes. '}`;toShop()}
+function spawn(k,src){const d=ATK[k],o={k,t:0,x:0,y:0,vx:0,vy:0,a:0,warn:d.warn||0,dmg:d.dmg*(1+lvl()*.014),st:'in',ph:rnd(0,9)},e=Math.random();
  if(src){o.own=1;o.x=src.x;o.y=src.y+30;o.warn*=.6}else if(d.drop){o.x=clamp(B.x+rnd(-14,14),30,W-30);o.y=-50}else if(d.floor){o.x=e<.5?-30:W+30;o.y=FY-d.r}
  else if(e<.36){o.x=-30;o.y=rnd(FY*.15,FY-50)}else if(e<.72){o.x=W+30;o.y=rnd(FY*.15,FY-50)}else{o.x=rnd(20,W-20);o.y=-30}
  if(k==='laser'){o.x=clamp(o.x,18,W-18);o.y=clamp(o.y,90,FY-30);o.hurt=0;o.held=0}
  if(k==='magnet'){o.x=e<.5?-40:W+40;o.y=rnd(FY*.32,FY*.62)}if(k==='bomb')o.fuse=3.3;o.ox=o.x;o.oy=o.y;aim(o);G.atk.push(o)}
 /* from wave 7, some attacks bring a second one from the opposite side */
-function twin(k){const a=G.atk[G.atk.length-1],l=Object.keys(ATK).filter(q=>ATK[q].from<=S.w&&ATK[q].h<=Math.max(1,tool().s)&&!['laser','magnet'].includes(q)&&!ATK[q].drop&&!ATK[q].floor);spawn(pick(l));const b=G.atk[G.atk.length-1];b.x=a.x<W/2?W+30:-30;b.y=rnd(FY*.2,FY-60);b.ox=b.x;b.oy=b.y;aim(b)}
-function aim(o){const d=ATK[o.k],v=d.v*(1+Math.min(.45,S.w*.012)),T0=hyp(B.x-o.x,B.y-o.y)/(v||1),tx=clamp(B.x+B.run*Math.min(1,T0)*.45,40,W-40),dx=tx-o.x,dy=B.y-14-o.y,l=hyp(dx,dy)||1;
+function twin(k){const a=G.atk[G.atk.length-1],l=Object.keys(ATK).filter(q=>ATK[q].from<=lvl()&&ATK[q].h<=Math.max(1,tool().s)&&!['laser','magnet'].includes(q)&&!ATK[q].drop&&!ATK[q].floor);spawn(pick(l));const b=G.atk[G.atk.length-1];b.x=a.x<W/2?W+30:-30;b.y=rnd(FY*.2,FY-60);b.ox=b.x;b.oy=b.y;aim(b)}
+function aim(o){const d=ATK[o.k],v=d.v*(1+Math.min(G.endless?.8:.45,lvl()*.012)),T0=hyp(B.x-o.x,B.y-o.y)/(v||1),tx=clamp(B.x+B.run*Math.min(1,T0)*.45,40,W-40),dx=tx-o.x,dy=B.y-14-o.y,l=hyp(dx,dy)||1;
  if(d.floor){o.vx=Math.sign(dx)*v;o.vy=0}else if(d.arc){const T=Math.max(.7,l/v);o.vx=dx/T;o.vy=dy/T-150*T}else{o.vx=dx/l*v;o.vy=dy/l*v}o.a=Math.atan2(o.vy,o.vx)}
 const heft=o=>ATK[o.k].h,bodyDist=(a,b)=>Math.min(hyp(a-B.x,b-B.y-3)-23,hyp(a-B.h.x,b-B.h.y)-28);
 function boom(a,b){SFX.boom();G.shake=9;ring(a,b,95,'#ffe25a');burst(a,b,'#ff9d2e',16,300);burst(a,b,'#fff',6,200)}
@@ -78,7 +94,7 @@ function aimAt(ox,oy){const b=G.boss,to=Math.atan2(b.y-oy,b.x-ox),off=Math.atan2
 function send(o,nx,ny,pw,sv,aimed){const v=Math.max(300,hyp(o.vx,o.vy)*1.2);o.st='out';o.life=2.4;o.pw=pw;o.spin=rnd(-14,14);
  if(aimed){const{to,off}=aimAt(o.x,o.y),a=to+off*.85+rnd(-.07,.07);o.vx=Math.cos(a)*680;o.vy=Math.sin(a)*680;o.hit=1}
  else{o.vx=nx*v+(sv?sv[0]*.25:0);o.vy=ny*v-60+(sv?sv[1]*.25:0)}}
-function blocked(o,who,nx=0,ny=-1,sv){const d=ATK[o.k],t=tool();let c=d.c*(1.15+S.w*.05);
+function blocked(o,who,nx=0,ny=-1,sv){const d=ATK[o.k],t=tool();let c=d.c*(1.15+lvl()*.05)*payRate();
  if(who==='you'){G.combo++;const sm=D.sp>620;c*=(t.coin||1)*(1+Math.min(1,G.combo*.03))*(sm?1.6:1);
   if(sm){SFX.smack();pop(o.x,o.y-24,'Smack!','#fff',23);G.shake=Math.max(G.shake,3)}else SFX.block(G.combo);
   if(G.combo%10===0){pop(B.x,B.y-116,G.combo+' in a row!','#9ff0dc',25);B.joy=1.2;talk('cheer')}
@@ -97,18 +113,19 @@ function shDist(a,b){const t=tool();if(!t.w)return 999;if(D.over&&(a-B.x)*Math.c
 /* put a blocked attack on the outer face of the tool, so it never flies back through it */
 function toFace(o){const c=Math.cos(D.a),s=Math.sin(D.a),out=(o.x-D.x)*c+(o.y-D.y)*s,need=tool().dp+4;if(out<need){o.x+=c*(need-out);o.y+=s*(need-out)}}
 function planWave(){const w=S.w;G.fresh=w===S.top&&Object.keys(ATK).find(k=>ATK[k].from===w)||null;const b=w%5===0;return{boss:b?BOSS[(w/5-1)%4]:null,n:b?0:Math.min(46,Math.round(7+w*1.35)),gap:Math.max(.42,1.45-w*.045)}}
-function startWave(){wake();const p=planWave();S.start={hp:S.hp,marks:S.marks.map(m=>({...m}))};Object.assign(G,{mode:'play',atk:[],queue:p.n,gap:p.gap,next:1.1,combo:0,earn:0,gems:0,bub:0,slow:0,boss:null,ko:0,end:0,sent:0});
+function startWave(){wake();const p=planWave();S.start={hp:S.hp,marks:S.marks.map(m=>({...m}))};Object.assign(G,{mode:'play',endless:false,atk:[],queue:p.n,gap:p.gap,next:1.1,combo:0,earn:0,gems:0,bub:0,slow:0,boss:null,ko:0,end:0,sent:0});
  if(p.boss){const m=28+S.w*1.6;G.boss={i:(S.w/5-1)%4,x:W/2,y:-90,hp:m,max:m,cd:2.2,t:0,st:'float',fl:0,lc:5,side:4};banner(p.boss.n,'Aim its glowing attacks back at it')}
  else banner('Wave '+S.w,!tool().w?'No tool equipped!':G.fresh?'New: '+ATK[G.fresh].n:S.w===1?'Drag anywhere to move your shield':'');
- for(const k in N)N[k].cd=1;B.goal=null;D.x=D.dx=P.x=W/2;D.y=D.dy=P.y=FY-190;D.a=-Math.PI/2;ui()}
+ resetPlay();ui()}
+function resetPlay(){for(const k in N)N[k].cd=1;B.goal=null;D.x=D.dx=P.x=W/2;D.y=D.dy=P.y=FY-190;D.a=-Math.PI/2}
 const banner=(a,b)=>{G.ban={a,b,l:2}};
-function finish(won){const e=G.earn;let t;if(won){const bonus=Math.round(20+S.w*14);S.coins+=bonus;S.best=Math.max(S.best,S.w);if(S.w===S.top)S.w=++S.top;t=S.hp<35?'He survived. Barely.':'Buddy lives!';$('sub').textContent=`Earned ${(e+bonus).toLocaleString()} coins${G.gems?` and ${G.gems} gems`:''}. `;SFX.win();B.joy=2.5}
+function finish(won){if(G.endless)return endRun();const e=G.earn;let t;if(won){const bonus=Math.round(20+S.w*14);S.coins+=bonus;S.best=Math.max(S.best,S.w);if(S.w===S.top)S.w=++S.top;t=S.hp<35?'He survived. Barely.':'Buddy lives!';$('sub').textContent=`Earned ${(e+bonus).toLocaleString()} coins${G.gems?` and ${G.gems} gems`:''}. `;SFX.win();B.joy=2.5}
  else{const pity=Math.round(25+S.w*24);S.coins+=pity;S.hp=S.start?.hp||100;S.marks=S.start?.marks||[];t='Buddy got flattened';$('sub').textContent=`Back to the ${Math.ceil(S.hp)} health he started with. You keep ${e.toLocaleString()} coins, plus ${pity} for medical bills. `}
  $('ttl').textContent=t;toShop()}
 /* names the attacks in this wave that the tool in use can't stop */
 function heavy(){const T=tool(),b=S.w%5===0?BOSS[(S.w/5-1)%4].use:null,l=Object.keys(ATK).filter(k=>ATK[k].h>T.s&&(b?b.includes(k):ATK[k].from<=S.w));return T.w&&l.length?`Careful: your ${T.n.toLowerCase()} can't stop ${l.map(k=>ATK[k].n.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' or $1')}.`:''}
 function toShop(){const p=planWave();if(!tool().w)$('sub').textContent+='Your tool broke: equip another. ';$('sub').textContent+=heavy()||(p.boss?`Next up: ${p.boss.n}, worth ${gemPrize()} gems.`:G.fresh==='magnet'?'New next wave: Magnets. They drag your tool away, metal ones most.':G.fresh?`New next wave: ${ATK[G.fresh].n}, needs strength ${ATK[G.fresh].h}.`:'');
- G.mode='shop';G.atk=[];G.boss=null;G.bub=G.slow=0;B.grab=false;grabId=null;G.room=Math.floor((S.w-1)/5);save();ui()}
+ G.mode='shop';G.endless=false;G.atk=[];G.boss=null;G.bub=G.slow=0;B.grab=false;grabId=null;G.room=Math.floor((S.w-1)/5);save();ui()}
 function useGadget(id){const it=GADG.find(g=>g.id===id),shop=G.mode==='shop';if(!S.g[id]||!shop&&G.mode!=='play'||shop&&!it.heal)return;if(id==='tape'){const t=tool(),v=S.inv[S.sh];if(!t.w||v.hp>=t.dur){pop(B.x,B.y-90,t.w?'Not damaged':'No tool to mend');return}v.hp=Math.min(t.dur,v.hp+500);pop(D.dx,D.dy-40,'Mended!','#9be37f',24);SFX.buy()}
  if(it.heal&&S.hp>=100){pop(B.x,B.y-90,'Already full');return}
  S.g[id]--;if(it.heal)heal(it.heal);
@@ -164,7 +181,7 @@ function tug(a,b,T){for(const o of G.atk)if(o.k==='magnet'&&o.st==='in'&&o.on&&T
 function magnet(o,dt){const left=o.ox<W/2,hx=left?58:W-58,last=G.queue<=0&&!G.atk.some(q=>q!==o&&q.st==='in'&&q.k!=='magnet');if(last)o.t+=dt*2;
  if(!o.on&&o.t>.7){o.on=1;tone(90,.5,'sawtooth',.1,150)}
  if(o.t<6){o.x+=(hx-o.x)*Math.min(1,dt*3.5);o.y=o.oy+Math.sin(G.t*2.2)*12}
- else{if(o.on){o.on=0;o.stuck=0;if(G.mode==='play')bank(ATK.magnet.c*(1+S.w*.05),clamp(o.x,40,W-40),o.y)}o.x+=(left?-1:1)*230*dt;if(o.x<-60||o.x>W+60)o.st='gone'}
+ else{if(o.on){o.on=0;o.stuck=0;if(G.mode==='play')bank(ATK.magnet.c*(1+lvl()*.05)*payRate(),clamp(o.x,40,W-40),o.y)}o.x+=(left?-1:1)*230*dt;if(o.x<-60||o.x>W+60)o.st='gone'}
  o.a=Math.atan2(D.dy-o.y,D.dx-o.x)}
 /* ---------- one step of the world ---------- */
 function step(dt,real){G.t+=dt;clock=G.t;const play=G.mode==='play',T=tool();FY+=(floorAt()-FY)*Math.min(1,real*9);
@@ -177,7 +194,8 @@ function step(dt,real){G.t+=dt;clock=G.t;const play=G.mode==='play',T=tool();FY+
  const c0=Math.cos(D.a),s0=Math.sin(D.a),push=Math.max(0,mn-(ex*c0+ey*s0))*clamp((mn*1.4-dist)/(mn*.4),0,1);D.x=D.dx+c0*push;D.y=D.dy+s0*push;
  body(dt,real);G.bub-=real;G.slow-=real;
  if(play){
-  if(G.queue>0){G.next-=dt;if(G.next<=0){const all=Object.keys(ATK).filter(k=>ATK[k].from<=S.w),f=()=>Math.random()<.5?pick(all.slice(-5)):pick(all);let k=G.fresh&&(G.sent<3||Math.random()<.15)?G.fresh:f();if(k!==G.fresh&&ATK[k].h>T.s)k=f();while(k==='laser'&&G.atk.filter(o=>o.k==='laser').length>1)k=f();while(k==='magnet'&&G.atk.some(o=>o.k==='magnet'))k=f();spawn(k);if(!ATK[k].drop&&k!=='magnet'&&Math.random()<clamp((S.w-6)*.025,0,.2))twin(k);G.sent++;G.queue--;G.next=G.gap*rnd(.65,1.35)*(ATK[k].h>3?1.25:1)}}
+  if(G.endless)endless(dt);
+  if(G.queue>0){G.next-=dt;if(G.next<=0){const all=Object.keys(ATK).filter(k=>ATK[k].from<=lvl()),f=()=>Math.random()<.5?pick(all.slice(-5)):pick(all);let k=G.fresh&&(G.sent<3||Math.random()<.15)?G.fresh:f();if(k!==G.fresh&&ATK[k].h>T.s)k=f();while(k==='laser'&&G.atk.filter(o=>o.k==='laser').length>1)k=f();while(k==='magnet'&&G.atk.some(o=>o.k==='magnet'))k=f();spawn(k);if(!ATK[k].drop&&k!=='magnet'&&Math.random()<clamp((lvl()-6)*(G.endless?.018:.025),0,G.endless?.6:.2))twin(k);G.sent++;G.queue--;G.next=G.gap*rnd(.65,1.35)*(ATK[k].h>3?1.25:1)}}
   boss(dt);attacks(dt,svx,svy);helpers(dt);
   if(G.mode==='play'&&G.queue<=0&&(!G.boss||G.boss.dead)&&!G.atk.some(o=>o.st==='in')){G.end+=real;if(G.end>(G.gems?2.2:1.1))finish(true)}else G.end=0}
  if(G.mode==='ko'){G.ko+=real;attacks(dt,0,0);if(G.ko>2.6)finish(false)}
@@ -263,6 +281,7 @@ function paint(){room();x.lineCap=x.lineJoin='round';const play=G.mode!=='shop',
  for(const t of G.txt){x.globalAlpha=Math.min(1,t.l*2.5);x.font=`${t.s}px "Titan One",Nunito,sans-serif`;const w=x.measureText(t.t).width/2+8;label(t.t,clamp(t.x,w,W-w),t.y,t.s,t.c)}x.globalAlpha=1;
  if(G.say){x.font='900 15px Nunito,sans-serif';const w=x.measureText(G.say.t).width+22,a=clamp(B.h.x+20,w/2+8,W-w/2-8),c=Math.max(82,B.h.y-(S.wear.hat?82:62));rr(a-w/2,c-17,w,31,12,'#fff');const e=clamp(B.h.x+8,a-w/2+14,a+w/2-14);x.beginPath();x.moveTo(e-5,c+13);x.lineTo(e-2,c+25);x.lineTo(e+8,c+13);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle=INK;x.stroke();x.fillStyle=INK;x.textAlign='center';x.fillText(G.say.t,a,c+4)}
  if(b&&!b.dead){rr(W/2-100,80,200,15,7,'#5b1a24');rr(W/2-98,82,196*clamp(b.hp/b.max,.03,1),11,5,'#ff6a55',0);label(BOSS[b.i].n,W/2,113,16)}
+ if(G.endless&&play){const nx=(Math.floor(G.time/CHUNK)+1)*CHUNK,n=nx/CHUNK;label(clockText(G.time),W/2,96,32,'#fff');rr(W/2-62,104,124,12,6,'#5b1a24',2.5);rr(W/2-60,106,Math.max(5,120*(G.time%CHUNK)/CHUNK),8,4,'#4fd3f0',0);at(W/2+80,108,0,.85,gem);label('+'+chunkGems(n),W/2+94,115,16,'#9ff0ff','left')}
  if(play&&G.combo>2)label('x'+G.combo,W-16,FY*.17+62,24,'#9ff0dc','right');
  if(G.ban){const k=clamp(Math.min(G.ban.l*3,(2-G.ban.l)*6),0,1);x.globalAlpha=k;label(G.ban.a,W/2,FY*.42,clamp(W*.11,34,54),'#ffe25a');if(G.ban.b)label(G.ban.b,W/2,FY*.42+36,19);x.globalAlpha=1}}
 /* ---------- buttons and shop ---------- */
@@ -273,7 +292,7 @@ const cost=(t,it)=>it.gem?0:t===2?Math.round(it.c*Math.pow(2.3,S.lv[it.id]||0)):
 const fixCost=t=>Math.ceil((1-S.inv[t.id].hp/t.dur)*(t.fix||t.c*.6));
 const price=(t,it)=>it.gem?GEM+it.gem:cost(t,it)?cost(t,it).toLocaleString():'Free',can=(t,it)=>it.gem?S.gems>=it.gem:S.coins>=cost(t,it);
 const pct=id=>S.inv[id].hp<=0?0:Math.max(2,Math.round(S.inv[id].hp/toolOf(id).dur*100)),barCol=p=>p>55?'#6fce5a':p>25?'#f7a92b':'#f0503e';
-function ui(){const shop=G.mode==='shop';$('panel').hidden=!shop;$('bar').hidden=$('belt').hidden=shop;$('pz').hidden=shop;$('go').textContent=(S.w<S.top?'Replay wave ':S.w%5===0?'Boss: wave ':'Start wave ')+S.w;$('prev').disabled=S.w<=1;$('next').disabled=S.w>=S.top;$('sw').style.display=S.mute?'none':'';
+function ui(){const shop=G.mode==='shop';$('panel').hidden=!shop;$('bar').hidden=$('belt').hidden=shop;$('pz').hidden=shop;$('go').textContent=(S.w<S.top?'Replay wave ':S.w%5===0?'Boss: wave ':'Start wave ')+S.w;$('prev').disabled=S.w<=1;$('next').disabled=S.w>=S.top;$('inf').innerHTML='Endless<small>'+(S.endless?'Best '+clockText(S.endless):'No bosses')+'</small>';$('quit').textContent=G.endless?'End this run':'Back to the shop';$('sw').style.display=S.mute?'none':'';
  if(shop)shopList();else{belt();$('bar').innerHTML=GADG.map(g=>`<button data-g="${g.id}" aria-label="${g.n}, ${S.g[g.id]} left" ${S.g[g.id]?'':'disabled'}><canvas></canvas>${g.s||g.n}<b>${S.g[g.id]}</b></button>`).join('');[...$('bar').children].forEach((e,i)=>icon(e.firstChild,()=>at(0,4,0,2,DG[GADG[i].id])))}}
 /* the belt: every tool you own, one tap to equip */
 function belt(){const o=SHIELDS.filter(t=>usable(t.id)).sort((a,b)=>(b.id===S.sh)-(a.id===S.sh)||b.s*b.dur-a.s*a.dur);$('belt').innerHTML=o.map(t=>`<button data-e="${t.id}" aria-pressed="${t.id===S.sh}" aria-label="Equip ${t.n}, ${S.inv[t.id].n} owned"><canvas></canvas>${S.inv[t.id].n>1?`<b>${S.inv[t.id].n}</b>`:''}<i><u style="width:${pct(t.id)}%;background:${barCol(pct(t.id))}"></u></i></button>`).join('')||(G.mode==='play'?'<span>No tools left. Grab Buddy and dodge!</span>':'');[...$('belt').querySelectorAll('canvas')].forEach((e,i)=>icon(e,toolIcon(o[i])));$('belt').scrollLeft=0}
@@ -302,14 +321,14 @@ $('list').onclick=e=>{const q=e.target.closest('button');if(!q||q.disabled)retur
   else if(tab===2)S.lv[b]=(S.lv[b]||0)+1;else if(tab===3)S.g[b]++;else{S.own.push(b);if(tab===4)S.wear[slot]=b}
   B.joy=1.6;B.vy=-260;talk('buy')}
  save();shopList()};
-$('go').onclick=startWave;
+$('go').onclick=startWave;$('inf').onclick=startEndless;
 /* pick an earlier wave to replay; holding the button keeps going */
 let hold=0;const stepWave=n=>{const w=clamp(S.w+n,1,S.top);if(w===S.w)return clearInterval(hold);S.w=w;G.room=Math.floor((w-1)/5);$('ttl').textContent=w<S.top?'Wave '+w+' again':'Furthest wave: '+w;$('sub').textContent=(w<S.top?'Replay it for coins. ':'')+heavy();save();ui()};
 for(const[id,n]of[['prev',-1],['next',1]]){$(id).onclick=()=>{if(hold!==-1)stepWave(n);hold=0};$(id).onpointerdown=()=>{clearInterval(hold);hold=0;const t=setTimeout(()=>{hold=setInterval(()=>stepWave(n),90)},420),end=()=>{clearTimeout(t);if(hold>0){clearInterval(hold);hold=-1}removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};addEventListener('pointerup',end);addEventListener('pointercancel',end)}}
 $('bar').onclick=e=>{const b=e.target.closest('[data-g]');if(b)useGadget(b.dataset.g)};
 $('snd').onclick=()=>{S.mute=!S.mute;wake();save();$('sw').style.display=S.mute?'none':''};
 const setPause=v=>{if(v&&G.mode==='shop')return;paused=v;$('pause').hidden=!v};
-$('pz').onclick=()=>setPause(true);$('res').onclick=()=>setPause(false);$('quit').onclick=()=>{setPause(false);if(S.hp<=0)S.hp=S.start?.hp||100;$('ttl').textContent='Taking a breather';$('sub').textContent='Your coins are safe. ';toShop()};
+$('pz').onclick=()=>setPause(true);$('res').onclick=()=>setPause(false);$('quit').onclick=()=>{setPause(false);if(G.endless)return endRun();if(S.hp<=0)S.hp=S.start?.hp||100;$('ttl').textContent='Taking a breather';$('sub').textContent='Your coins are safe. ';toShop()};
 addEventListener('visibilitychange',()=>{if(document.hidden){save();setPause(true)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')setPause(!paused);const i='123456'.indexOf(e.key);if(i>=0&&!paused&&G.mode==='play')useGadget(GADG[i].id)});
 /* Android's Back button: true means the game used it */
@@ -328,5 +347,7 @@ let last=0,hudK='',started=false;
 function hud(){const k=[Math.ceil(S.hp),S.coins,S.gems].join();if(k===hudK)return;hudK=k;$('hp').style.transform=`scaleX(${S.hp/100})`;$('hp').style.background=S.hp>60?'#6fce5a':S.hp>30?'#f7a92b':'#f0503e';$('hpt').textContent='Buddy '+Math.ceil(S.hp);$('coins').textContent=S.coins>99999?Math.floor(S.coins/1000)+'k':S.coins.toLocaleString();$('gems').innerHTML=GEM+S.gems}
 function tick(real){const ts=(G.slow>0?.38:1)*(G.mode==='ko'?.5:1);for(let i=0;i<2;i++)step(real*ts/2,real/2)}
 function frame(t){requestAnimationFrame(frame);const real=clamp((t-last)/1000,.001,.034);last=t;if(!paused)tick(real);paint();hud();if(!started){started=true;self.BOOT?.ok()}}
-function boot(d){merge(d);if(S.hp<=0)S.hp=S.start?.hp||100;G.room=Math.floor((S.w-1)/5);if(S.w>1){$('ttl').textContent='Welcome back';$('sub').textContent=`Buddy has survived ${S.best} waves with you.`}ui();requestAnimationFrame(frame)}
+function boot(d){merge(d);
+ if(S.mid){S.endless=Math.max(S.endless||0,S.mid>1?S.mid:0);S.hp=S.start?.hp||100;S.marks=S.start?.marks||[];delete S.mid} /* the game was closed during an endless run */
+ if(S.hp<=0)S.hp=S.start?.hp||100;G.room=Math.floor((S.w-1)/5);if(S.w>1){$('ttl').textContent='Welcome back';$('sub').textContent=`Buddy has survived ${S.best} waves with you.`}ui();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);

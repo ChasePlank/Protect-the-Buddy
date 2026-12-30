@@ -1,6 +1,4 @@
-Repair tools in the shop, or mid-wave with duct tape. Gem tools never disappear now, they just need repairing
-Tools only turn when you move them, so Buddy running around can't open a gap for lasers
-Attacks too heavy for your tool glow red and say Dodge!
-Replay any wave you have reached to earn coins
-Helpers are useful again, and the best coin tools cost less
-104 new cosmetics, with jackets you can wear over shirts
+Endless mode: no waves, no bosses, just the clock. It starts gently and keeps getting harder
+Coin pay rises every minute you last, with a bonus each minute
+Every 5 minutes in one endless run earns gems, and each set is bigger than the last
+Free soup or duct tape every 2 minutes of a run

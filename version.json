@@ -1,6 +1,15 @@
 {
- "build": 4,
+ "build": 5,
  "log": [
+  {
+   "build": 5,
+   "notes": [
+    "Endless mode: no waves, no bosses, just the clock. It starts gently and keeps getting harder",
+    "Coin pay rises every minute you last, with a bonus each minute",
+    "Every 5 minutes in one endless run earns gems, and each set is bigger than the last",
+    "Free soup or duct tape every 2 minutes of a run"
+   ]
+  },
   {
    "build": 4,
    "notes": [
@@ -31,12 +40,12 @@
   "js/update.js"
  ],
  "files": {
-  "index.html": "10aa3faa74653564",
-  "style.css": "27ff9a19d6b81a99",
+  "index.html": "7e563c28d8825216",
+  "style.css": "55e88a3a848ade42",
   "js/data.js": "61eabeb7036623f6",
   "js/art.js": "628a6cafc5f115bb",
   "js/wardrobe.js": "cc711d41aea8d11d",
-  "js/game.js": "80560a974ccc65e9",
+  "js/game.js": "049cffe6d914cc6c",
   "js/update.js": "c59b4ad40f36f8b6"
  }
 }

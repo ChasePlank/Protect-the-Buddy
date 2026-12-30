@@ -75,3 +75,6 @@ button:disabled{cursor:default}.bs button:disabled{background:#dcc9a6;color:#6d5
 .start{display:flex;gap:8px;flex:none}.start #go{flex:1}#prev,#next{flex:none;width:52px;min-height:54px;font:400 30px/1 "Titan One",Nunito,sans-serif;color:var(--ink)}#prev:disabled,#next:disabled{opacity:.4}
 .bs button.fix{background:#b9ecff}
 #bar{gap:5px}
+/* endless */
+#inf{flex:none;width:92px;background:#4fd3f0;color:var(--ink);font-weight:900;line-height:1.1;padding:0}#inf small{display:block;font-size:13px}
+.start{gap:6px}.start #go{font-size:18px;padding:0 4px;line-height:1.1}#prev,#next{width:44px}

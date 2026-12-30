@@ -33,6 +33,7 @@ The app itself only needs rebuilding if something in `android/` changes. Unless 
 - **Tools break.** Each block costs durability, and heavier attacks cost more. Repair them in the shop, or mid-wave with duct tape. A broken coin tool is gone, but gem tools wait to be repaired. Attacks your tool can't stop glow red: dodge those.
 - **Health carries over** between waves. Soup and first aid heal him. If he's flattened, he goes back to the health he had when the wave started.
 - **Replay** any wave you have reached to earn coins.
+- **Endless mode** has no waves or bosses. It gets harder the longer you last and pays more each minute, with gems every 5 minutes. However it ends, Buddy goes back to the health he started with.
 - **Every fifth wave is a boss.** Only the glowing attacks it sent can hurt it, and they fly the way your tool faces, so aim. Attacks from the sides can't hurt it. Tools do no damage themselves. Bosses drop gems for the best tools, armor and cosmetics.
 
 There are 20 tools, 5 armors, 4 helpers, 6 gadgets, 187 cosmetics, 13 attacks and 4 bosses.
