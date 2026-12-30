@@ -76,7 +76,7 @@ function blocked(o,who,nx=0,ny=-1,sv){const d=ATK[o.k],t=tool();let c=d.c*(1.15+
   if(sm){SFX.smack();pop(o.x,o.y-24,'Smack!','#fff',23);G.shake=Math.max(G.shake,3)}else SFX.block(G.combo);
   if(G.combo%10===0){pop(B.x,B.y-116,G.combo+' in a row!','#9ff0dc',25);B.joy=1.2;talk('cheer')}
   D.kick=9;ring(o.x,o.y,28,'#fff');burst(o.x,o.y,d.h>3?'#ffe25a':'#fff',6);
-  if(t.cut&&!(G.boss&&!G.boss.dead)){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(sm?1.5:1),sv);wear(wearOf(d))}
+  if(t.cut&&!(G.boss&&!G.boss.dead)){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(1+(t.s-1)*.13)*(sm?1.5:1),sv);wear(wearOf(d))}
  else{burst(o.x,o.y,'#9ff0ff',9);o.st='gone'}
  bank(c,o.x,o.y)}
 const gemPrize=()=>3+Math.ceil(S.w/5);
@@ -84,7 +84,7 @@ function hitBoss(n){const b=G.boss;if(!b||b.dead)return;b.hp-=n;b.fl=.12;if(b.hp
 function shDist(a,b){const w=tool().w;if(!w)return 999;const ux=-Math.sin(D.a),uy=Math.cos(D.a),k=clamp((a-D.x)*ux+(b-D.y)*uy,-w,w);return hyp(a-D.x-ux*k,b-D.y-uy*k)}
 function planWave(){const w=S.w;G.fresh=Object.keys(ATK).find(k=>ATK[k].from===w)||null;const b=w%5===0;return{boss:b?BOSS[(w/5-1)%4]:null,n:b?0:Math.min(46,Math.round(7+w*1.35)),gap:Math.max(.42,1.45-w*.045)}}
 function startWave(){wake();const p=planWave();Object.assign(G,{mode:'play',atk:[],queue:p.n,gap:p.gap,next:1.1,combo:0,earn:0,gems:0,bub:0,slow:0,boss:null,ko:0,end:0,sent:0});
- if(p.boss){const m=12+S.w*2.2;G.boss={i:(S.w/5-1)%4,x:W/2,y:-90,hp:m,max:m,cd:2.2,t:0,st:'float',fl:0,lc:5};banner(p.boss.n,'Knock attacks back at it')}
+ if(p.boss){const m=42+S.w*2.6;G.boss={i:(S.w/5-1)%4,x:W/2,y:-90,hp:m,max:m,cd:2.2,t:0,st:'float',fl:0,lc:5,side:4};banner(p.boss.n,'Bounce attacks back to hurt it')}
  else banner('Wave '+S.w,!tool().w?'No tool equipped!':G.fresh?'New: '+ATK[G.fresh].n:S.w===1?'Drag anywhere to move your shield':'');
  for(const k in N)N[k].cd=1;B.goal=null;D.x=P.x=W/2;D.y=P.y=FY-190;ui()}
 const banner=(a,b)=>{G.ban={a,b,l:2}};
@@ -96,7 +96,7 @@ function toShop(){const p=planWave();if(!tool().w)$('sub').textContent+='Your to
 function useGadget(id){const it=GADG.find(g=>g.id===id),shop=G.mode==='shop';if(!S.g[id]||!shop&&G.mode!=='play'||shop&&!it.heal)return;if(it.heal&&S.hp>=100){pop(B.x,B.y-90,'Already full');return}
  S.g[id]--;if(it.heal)heal(it.heal);
  if(id==='bubble'){G.bub=5;tone(300,.3,'sine',.16,900)}if(id==='clock'){G.slow=6;tone(800,.5,'sine',.14,160)}
- if(id==='horn'){SFX.horn();G.shake=10;ring(B.x,B.y,300,'#fff');G.atk.forEach(o=>{if(o.st==='in'){bank(ATK[o.k].c,clamp(o.x,30,W-30),clamp(o.y,80,H));if(o.k==='laser'){o.st='gone';return}const dx=o.x-B.x,dy=o.y-B.y,l=hyp(dx,dy)||1;o.vx=o.vy=300;send(o,dx/l,dy/l,1)}});hitBoss(4)}
+ if(id==='horn'){SFX.horn();G.shake=10;ring(B.x,B.y,300,'#fff');G.atk.forEach(o=>{if(o.st==='in'){bank(ATK[o.k].c,clamp(o.x,30,W-30),clamp(o.y,80,H));if(o.k==='laser'){o.st='gone';return}const dx=o.x-B.x,dy=o.y-B.y,l=hyp(dx,dy)||1;o.vx=o.vy=300;send(o,dx/l,dy/l,1)}})}
  save();ui()}
 /* ---------- Buddy's body ---------- */
 function body(dt,real){const play=G.mode==='play',ko=G.mode==='ko',limp=ko?1:clamp(B.limp*1.4,0,1),stand=55,gr=FY-(stand-limp*33),up=!limp;
@@ -139,8 +139,9 @@ function body(dt,real){const play=G.mode==='play',ko=G.mode==='ko',limp=ko?1:cla
  const w=Math.atan2(B.h.x-neck[0],neck[1]-B.h.y);B.ha+=Math.atan2(Math.sin(w-B.ha),Math.cos(w-B.ha))*Math.min(1,d*14);
  for(const i of[0,1]){const want=(i?-.3:.3)+clamp(-B.h.vx*.0035,-1,1)+clamp(B.h.vy*.002,-.9,.9)*(i?-1:1)-B.ha*.6;B.ev[i]+=((want-B.ear[i])*140-B.ev[i]*9)*d;B.ear[i]=clamp(B.ear[i]+B.ev[i]*d,-2,2)}}
 /* ---------- one step of the world ---------- */
+const REACH=165; /* tools stay this close to Buddy, so you guard him instead of chasing the boss */
 function step(dt,real){G.t+=dt;clock=G.t;const play=G.mode==='play',T=tool();FY+=(floorAt()-FY)*Math.min(1,real*9);
- let tx=P.x,ty=P.y;const cy=B.y-14,ddx=tx-B.x,ddy=ty-cy,dl=hyp(ddx,ddy)||1,mn=80;if(dl<mn){tx=B.x+ddx/dl*mn;ty=cy+ddy/dl*mn}
+ let tx=P.x,ty=P.y;const cy=B.y-14,ddx=tx-B.x,ddy=ty-cy,dl=hyp(ddx,ddy)||1,mn=80;if(dl<mn){tx=B.x+ddx/dl*mn;ty=cy+ddy/dl*mn}if(dl>REACH){tx=B.x+ddx/dl*REACH;ty=cy+ddy/dl*REACH}
  ty=Math.min(ty,FY-6);const ox=D.x,oy=D.y,q=Math.min(1,real*26);D.x+=(tx-D.x)*q;D.y+=(ty-D.y)*q;
  const svx=(D.x-ox)/real,svy=(D.y-oy)/real;D.sp=D.sp*.7+hyp(svx,svy)*.3;D.a=Math.atan2(D.y-cy,D.x-B.x);D.kick*=.8;
  body(dt,real);G.bub-=real;G.slow-=real;
@@ -156,11 +157,12 @@ function step(dt,real){G.t+=dt;clock=G.t;const play=G.mode==='play',T=tool();FY+
 function boss(dt){const b=G.boss;if(!b)return;b.t+=dt;b.fl-=dt;const i=BOSS[b.i],hy=Math.min(170,FY*.3);
  if(b.dead){b.dead+=dt;b.y-=260*dt;b.x+=90*dt;return}
  if(b.st==='float'){b.y+=(hy+Math.sin(b.t*2)*10-b.y)*dt*2.5;b.x+=(W/2+Math.sin(b.t*.8)*(W/2-80)-b.x)*dt*2;b.cd-=dt;b.lc-=dt;
-  if(b.cd<=0){spawn(pick(S.w>20?[...i.use,'rocket','anvil']:i.use),b);b.cd=Math.max(.65,1.75-S.w*.025)}if(i.lunge&&b.lc<=0){b.st='aim';b.at=.85}}
+  if(b.cd<=0){spawn(pick(S.w>20?[...i.use,'rocket','anvil']:i.use),b);b.cd=Math.max(.65,1.75-S.w*.025)}
+  if((b.side-=dt)<=0){spawn(pick(i.use));b.side=Math.max(1.5,3.2-S.w*.05)} /* extra attacks from the edges, so blocking the boss alone isn't enough */if(i.lunge&&b.lc<=0){b.st='aim';b.at=.85}}
  else if(b.st==='aim'){b.at-=dt;if(b.at<=0){b.st='go';b.at=1.1;const dx=B.x-b.x,dy=B.y-14-b.y,l=hyp(dx,dy)||1;b.vx=dx/l*560;b.vy=dy/l*560}}
  else{b.at-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;let done=b.at<0||b.y>FY-20;
-  if(!B.grab&&shDist(b.x,b.y)<54){done=1;hitBoss(3.5*(tool().back||1));wear(8+S.w*.3);D.kick=20;G.shake=8;SFX.smack();G.combo++;pop(b.x,b.y-40,'Denied!','#fff',27);burst(b.x,b.y,'#fff',12,260)}
-  else if(bodyDist(b.x,b.y)<42){done=1;if(G.bub>0)hitBoss(3);else hurt(18*(1+S.w*.014),b.x,b.y,['bruise','tear'])}
+  if(!B.grab&&shDist(b.x,b.y)<54){done=1;wear(8+S.w*.3);D.kick=20;G.shake=8;SFX.smack();G.combo++;pop(b.x,b.y-40,'Denied!','#fff',27);burst(b.x,b.y,'#fff',12,260)}
+  else if(bodyDist(b.x,b.y)<42){done=1;if(G.bub<=0)hurt(18*(1+S.w*.014),b.x,b.y,['bruise','tear'])}
   if(done){b.st='float';b.lc=rnd(4,6)}}}
 function attacks(dt,svx,svy){const bubR=86;
  for(const o of G.atk){if(o.st==='gone')continue;const d=ATK[o.k],T=tool();
@@ -196,8 +198,8 @@ function helpers(dt){const live=G.atk.filter(o=>o.st==='in'&&o.warn<=0&&o.k!=='l
  if(L.goose){const g=N.goose,l=L.goose;g.cd-=dt;g.bite-=dt;const t=live.filter(o=>o.y>FY-140&&heft(o)<=1+l&&!o.weak).sort((a,b)=>Math.abs(a.x-g.x)-Math.abs(b.x-g.x))[0];
   if(t&&g.cd<=0){g.dir=t.x>g.x?1:-1;g.x+=g.dir*(170+l*40)*dt;if(Math.abs(t.x-g.x)<42){g.bite=.25;g.cd=3.4-l*.45;SFX.honk();blocked(t,'goose')}}else{g.x+=g.dir*36*dt;if(g.x<40)g.dir=1;if(g.x>W-40)g.dir=-1}}
  if(L.drone){const d=N.drone,l=L.drone;d.a+=dt*(1.3+l*.3);d.cd-=dt;d.x=B.x+Math.cos(d.a)*112;d.y=Math.min(FY-22,B.y-14+Math.sin(d.a)*104);if(d.cd<=0)for(const o of live)if(o.st==='in'&&heft(o)<=1+l&&hyp(o.x-d.x,o.y-d.y)<ATK[o.k].r+28){blocked(o,'drone');d.cd=1.6-l*.22;tone(700,.08,'triangle',.12);break}}
- if(L.turret){const t=N.turret,l=L.turret,ty=88,tx=W*.24;t.cd-=dt;const o=live.filter(o=>o.st==='in'&&heft(o)<=l*2).sort((a,b)=>hyp(a.x-B.x,a.y-B.y)-hyp(b.x-B.x,b.y-B.y))[0],g=o||(G.boss&&!G.boss.dead?G.boss:null);
-  if(g){t.a=Math.atan2(g.y-ty,g.x-tx);if(t.cd<=0){t.cd=3.4-l*.5;bolt(tx,ty,g.x,g.y,'#ffe25a');tone(900,.07,'square',.05,300);o?blocked(o,'turret'):hitBoss(.6+l*.3)}}}
+ if(L.turret){const t=N.turret,l=L.turret,ty=88,tx=W*.24;t.cd-=dt;const o=live.filter(o=>o.st==='in'&&heft(o)<=l*2).sort((a,b)=>hyp(a.x-B.x,a.y-B.y)-hyp(b.x-B.x,b.y-B.y))[0],g=o;
+  if(g){t.a=Math.atan2(g.y-ty,g.x-tx);if(t.cd<=0){t.cd=3.4-l*.5;bolt(tx,ty,g.x,g.y,'#ffe25a');tone(900,.07,'square',.05,300);blocked(o,'turret')}}}
  if(L.coil){const c=N.coil,l=L.coil,cx=W-34,cy=FY-56;c.cd-=dt;c.f-=dt;if(c.cd<=0){const z=live.filter(o=>o.st==='in'&&heft(o)<=1+l*2&&hyp(o.x-B.x,o.y-B.y)<230).slice(0,1+l);if(z.length){c.cd=6-l*.6;c.f=.2;SFX.zap();z.forEach(o=>{bolt(cx,cy,o.x,o.y,'#9ff0ff');blocked(o,'coil')})}}}}
 /* ---------- paint ---------- */
 function paint(){room();x.lineCap=x.lineJoin='round';const play=G.mode!=='shop',L=S.lv;lookAt=B;

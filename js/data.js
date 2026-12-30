@@ -1,12 +1,12 @@
 /* Everything you can buy and everything that attacks. Tune the game here. */
 
 /* Tools. c = coin price, gem = gem price, s = strength, w = half-width, dur = durability.
-   back = knockback damage to bosses, coin = coin multiplier, cut = destroys attacks, slow = slows attacks nearby. */
+   back = how hard bounced attacks hit bosses (tools never hurt bosses themselves), coin = coin multiplier, cut = destroys attacks, slow = slows attacks nearby. */
 const SHIELDS = [
  {id:'cushion',n:'Couch cushion',c:15,w:32,s:1,dur:45,d:'Free if you have nothing else.'},
  {id:'box',n:'Cardboard box',c:40,w:38,s:1,dur:85,d:'This way up.'},
  {id:'racket',n:'Tennis racket',c:80,w:36,s:1,dur:150,back:1.6,d:'Great backhand.'},
- {id:'pan',n:'Frying pan',c:130,w:36,s:2,dur:230,back:2,d:'Hits bosses twice as hard.'},
+ {id:'pan',n:'Frying pan',c:130,w:36,s:2,dur:230,back:2,d:'Bounces attacks back twice as hard.'},
  {id:'bat',n:'Baseball bat',c:190,w:42,s:2,dur:270,back:2.5,d:'Swing for the fences.'},
  {id:'brolly',n:'Umbrella',c:260,w:54,s:2,dur:320,d:'Nice and wide.'},
  {id:'board',n:'Skateboard',c:350,w:46,s:3,dur:420,back:1.5,d:'Gnarly protection.'},
@@ -21,7 +21,7 @@ const SHIELDS = [
  {id:'glove',n:'Gravity glove',c:7500,w:72,s:8,dur:5200,slow:1,d:'Attacks near it slow to a crawl.'},
  {id:'field',n:'Force field',c:11000,w:84,s:10,dur:7000,slow:1,d:'Huge hard-light wall.'},
  {id:'crystal',n:'Crystal shield',gem:6,w:64,s:7,dur:2600,back:2,coin:1.5,d:'Boss gems, fused together.'},
- {id:'hammer',n:'Comet hammer',gem:12,w:60,s:10,dur:4500,back:5,d:'Wrecks bosses.'},
+ {id:'hammer',n:'Comet hammer',gem:12,w:60,s:10,dur:4500,back:5,d:'Bounces attacks back five times harder.'},
  {id:'dragon',n:'Dragon shield',gem:20,w:86,s:12,dur:8000,back:3,coin:2,d:'Stops anything. Double coins.'}];
 
 const ARMOR = [
