@@ -52,7 +52,7 @@ function bank(n,a,b){n=Math.round(n);S.coins+=n;G.earn+=n;pop(a,b,'+'+n,'#ffe25a
 function wear(n){const i=S.inv[S.sh];if(!i)return;i.hp-=n;if(i.hp<=0){const t=tool();burst(D.x,D.y,'#c5d0d8',16,280);burst(D.x,D.y,'#ffe25a',8,200);SFX.snap();G.shake=9;pop(D.x,D.y-26,t.n+' broke!','#ff8d7d',22);talk('broke');if(--i.n<=0)delete S.inv[S.sh];else i.hp=t.dur;S.sh='';G.broke=1;belt()}else beltHp()}
 const wearOf=d=>1+d.dmg*.2+d.h*.9;
 function spawn(k,src){const d=ATK[k],o={k,t:0,x:0,y:0,vx:0,vy:0,a:0,warn:d.warn||0,dmg:d.dmg*(1+S.w*.014),st:'in',ph:rnd(0,9)},e=Math.random();
- if(src){o.x=src.x;o.y=src.y+30;o.warn*=.6}else if(d.drop){o.x=clamp(B.x+rnd(-14,14),30,W-30);o.y=-50}else if(d.floor){o.x=e<.5?-30:W+30;o.y=FY-d.r}
+ if(src){o.own=1;o.x=src.x;o.y=src.y+30;o.warn*=.6}else if(d.drop){o.x=clamp(B.x+rnd(-14,14),30,W-30);o.y=-50}else if(d.floor){o.x=e<.5?-30:W+30;o.y=FY-d.r}
  else if(e<.36){o.x=-30;o.y=rnd(FY*.15,FY-50)}else if(e<.72){o.x=W+30;o.y=rnd(FY*.15,FY-50)}else{o.x=rnd(20,W-20);o.y=-30}
  if(k==='laser'){o.x=clamp(o.x,18,W-18);o.y=clamp(o.y,90,FY-30);o.hurt=0;o.held=0}
  if(k==='bomb')o.fuse=3.3;o.ox=o.x;o.oy=o.y;aim(o);G.atk.push(o)}
@@ -70,13 +70,18 @@ function hurt(n,a,b,kinds){if(G.mode!=='play'||G.bub>0)return;const ar=armor();n
  if(kinds)addMark(kinds,a,b);burst(B.x+rnd(-8,8),B.y-16,'#fff',4+Math.min(12,n*.7),130,1);
  pop(B.x+rnd(-20,20),B.y-86,'-'+Math.max(1,Math.round(n)),'#ff8d7d',25);SFX.hurt();talk('hurt',.4);
  if(S.hp<=0){S.hp=0;G.mode='ko';G.ko=0;SFX.ko();talk('ko',1,3);B.vy-=190;B.va+=9;B.grab=false;burst(B.x,B.y,'#fff',22,240,1)}}
-function send(o,nx,ny,pw,sv){const v=Math.max(300,hyp(o.vx,o.vy)*1.2);o.st='out';o.life=2.4;o.pw=pw;if(G.boss&&!G.boss.dead){const dx=G.boss.x-o.x,dy=G.boss.y-o.y,l=hyp(dx,dy)||1;o.vx=dx/l*640;o.vy=dy/l*640;o.hit=1}else{o.vx=nx*v+(sv?sv[0]*.25:0);o.vy=ny*v-60+(sv?sv[1]*.25:0)}o.spin=rnd(-14,14)}
+/* Knock an attack away. Only attacks the boss sent (o.own) can hurt it, and only if you aim: they fly the way your tool faces. */
+const bossUp=()=>G.boss&&!G.boss.dead;
+function aimAt(ox,oy){const b=G.boss,to=Math.atan2(b.y-oy,b.x-ox),off=Math.atan2(Math.sin(D.a-to),Math.cos(D.a-to));return{to,off,dist:hyp(b.x-ox,b.y-oy)}}
+function send(o,nx,ny,pw,sv,aimed){const v=Math.max(300,hyp(o.vx,o.vy)*1.2);o.st='out';o.life=2.4;o.pw=pw;o.spin=rnd(-14,14);
+ if(aimed){const{to,off}=aimAt(o.x,o.y),a=to+off*.85+rnd(-.07,.07);o.vx=Math.cos(a)*680;o.vy=Math.sin(a)*680;o.hit=1}
+ else{o.vx=nx*v+(sv?sv[0]*.25:0);o.vy=ny*v-60+(sv?sv[1]*.25:0)}}
 function blocked(o,who,nx=0,ny=-1,sv){const d=ATK[o.k],t=tool();let c=d.c*(1.15+S.w*.05);
  if(who==='you'){G.combo++;const sm=D.sp>620;c*=(t.coin||1)*(1+Math.min(1,G.combo*.03))*(sm?1.6:1);
   if(sm){SFX.smack();pop(o.x,o.y-24,'Smack!','#fff',23);G.shake=Math.max(G.shake,3)}else SFX.block(G.combo);
   if(G.combo%10===0){pop(B.x,B.y-116,G.combo+' in a row!','#9ff0dc',25);B.joy=1.2;talk('cheer')}
   D.kick=9;ring(o.x,o.y,28,'#fff');burst(o.x,o.y,d.h>3?'#ffe25a':'#fff',6);
-  if(t.cut&&!(G.boss&&!G.boss.dead)){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(1+(t.s-1)*.13)*(sm?1.5:1),sv);wear(wearOf(d))}
+  const aimed=bossUp()&&o.own;if(t.cut&&!aimed){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(1+(t.s-1)*.13)*(sm?1.5:1),sv,aimed);wear(wearOf(d))}
  else{burst(o.x,o.y,'#9ff0ff',9);o.st='gone'}
  bank(c,o.x,o.y)}
 const gemPrize=()=>3+Math.ceil(S.w/5);
@@ -84,7 +89,7 @@ function hitBoss(n){const b=G.boss;if(!b||b.dead)return;b.hp-=n;b.fl=.12;if(b.hp
 function shDist(a,b){const w=tool().w;if(!w)return 999;const ux=-Math.sin(D.a),uy=Math.cos(D.a),k=clamp((a-D.x)*ux+(b-D.y)*uy,-w,w);return hyp(a-D.x-ux*k,b-D.y-uy*k)}
 function planWave(){const w=S.w;G.fresh=Object.keys(ATK).find(k=>ATK[k].from===w)||null;const b=w%5===0;return{boss:b?BOSS[(w/5-1)%4]:null,n:b?0:Math.min(46,Math.round(7+w*1.35)),gap:Math.max(.42,1.45-w*.045)}}
 function startWave(){wake();const p=planWave();Object.assign(G,{mode:'play',atk:[],queue:p.n,gap:p.gap,next:1.1,combo:0,earn:0,gems:0,bub:0,slow:0,boss:null,ko:0,end:0,sent:0});
- if(p.boss){const m=42+S.w*2.6;G.boss={i:(S.w/5-1)%4,x:W/2,y:-90,hp:m,max:m,cd:2.2,t:0,st:'float',fl:0,lc:5,side:4};banner(p.boss.n,'Bounce attacks back to hurt it')}
+ if(p.boss){const m=28+S.w*1.6;G.boss={i:(S.w/5-1)%4,x:W/2,y:-90,hp:m,max:m,cd:2.2,t:0,st:'float',fl:0,lc:5,side:4};banner(p.boss.n,'Aim its glowing attacks back at it')}
  else banner('Wave '+S.w,!tool().w?'No tool equipped!':G.fresh?'New: '+ATK[G.fresh].n:S.w===1?'Drag anywhere to move your shield':'');
  for(const k in N)N[k].cd=1;B.goal=null;D.x=P.x=W/2;D.y=P.y=FY-190;ui()}
 const banner=(a,b)=>{G.ban={a,b,l:2}};
@@ -168,7 +173,7 @@ function attacks(dt,svx,svy){const bubR=86;
  for(const o of G.atk){if(o.st==='gone')continue;const d=ATK[o.k],T=tool();
   if(o.st==='out'){o.life-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(!o.hit)o.vy+=520*dt;o.a+=o.spin*dt;
    const b=G.boss;if(b&&!b.dead&&o.hit&&hyp(b.x-o.x,b.y-o.y)<52){hitBoss((1+d.h*.45)*o.pw);if(o.k==='bomb'||o.k==='rocket')boom(o.x,o.y);else{burst(o.x,o.y,'#ffe25a',9,220);noise(.08,.2,1800)}o.st='gone'}
-   if(o.life<0||o.x<-90||o.x>W+90||o.y>FY+60||o.y<-160)o.st='gone';continue}
+   if(o.life<0||o.x<-90||o.x>W+90||o.y>FY+60||o.y<-160){if(o.hit&&o.st==='out'&&bossUp())pop(clamp(o.x,40,W-40),clamp(o.y,130,FY-40),'Missed!','#ffd0e6',20);o.st='gone'}continue}
   if(o.warn>0){o.warn-=dt;if(d.drop)o.x+=(clamp(B.x,30,W-30)-o.x)*dt*3;if(o.warn<=0)aim(o);continue}
   o.t+=dt;let m=1;if(T.slow&&hyp(o.x-D.x,o.y-D.y)<130)m=.4;const s=dt*m;
   if(o.k==='laser'){laser(o,dt);continue}
@@ -218,8 +223,11 @@ function paint(){room();x.lineCap=x.lineJoin='round';const play=G.mode!=='shop',
  if(L.drone){if(!play){N.drone.x=W/2+100;N.drone.y=B.y-60+Math.sin(G.t*3)*8}at(N.drone.x,N.drone.y,0,1,DH.drone)}
  for(const o of G.atk){if(o.warn>0)continue;
   if(o.k==='punch'&&o.st==='in'){const n=9,dx=o.x-o.ox,dy=o.y-o.oy,l=hyp(dx,dy)||1;for(const[w,c]of[[7,INK],[3,'#c9d3da']]){x.beginPath();for(let i=0;i<=n;i++){const k=i/n,q=(i%2?1:-1)*8*(i&&i<n);x.lineTo(o.ox+dx*k-dy/l*q,o.oy+dy*k+dx/l*q)}x.lineWidth=w;x.strokeStyle=c;x.stroke()}}
+  if(o.own&&o.k!=='laser'&&bossUp()){const r=ATK[o.k].r+11+Math.sin(G.t*12)*2;ov(o.x,o.y,r,r,'#ffe25a55',2.5,'#ffe25a')}
   at(o.x,o.y,o.a,1,()=>{if(o.k==='wasp'&&o.vx<0)x.scale(-1,1);DA[o.k](o)})}
- const T=tool();if(G.mode==='play'&&!B.grab&&T.w){mir=Math.cos(D.a)<0;at(D.x-Math.cos(D.a)*D.kick,D.y-Math.sin(D.a)*D.kick,D.a,1,()=>{if(mir)x.scale(1,-1);DS[T.id](T.w);const q=S.inv[S.sh].hp/T.dur;if(q<.6){const n=q<.25?3:q<.42?2:1;for(let i=0;i<n;i++){const y=[-T.w*.45,T.w*.3,-T.w*.05][i];x.beginPath();x.moveTo(-12,y);x.lineTo(-4,y+7);x.lineTo(1,y-2);x.lineTo(11,y+8);x.lineWidth=5;x.strokeStyle='#fff';x.stroke();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke()}}});mir=false}
+ const T=tool();
+ if(G.mode==='play'&&!B.grab&&T.w&&bossUp()){const{off,dist}=aimAt(D.x,D.y),on=Math.abs(off)*.85*dist<48,L=on?dist-60:Math.min(dist,190),c=Math.cos(D.a),s=Math.sin(D.a);for(let q=44;q<L;q+=17)ov(D.x+c*q,D.y+s*q,on?4.5:3.5,on?4.5:3.5,on?'#ffe25a':'#ffffff99',on?2:0)}
+ if(G.mode==='play'&&!B.grab&&T.w){mir=Math.cos(D.a)<0;at(D.x-Math.cos(D.a)*D.kick,D.y-Math.sin(D.a)*D.kick,D.a,1,()=>{if(mir)x.scale(1,-1);DS[T.id](T.w);const q=S.inv[S.sh].hp/T.dur;if(q<.6){const n=q<.25?3:q<.42?2:1;for(let i=0;i<n;i++){const y=[-T.w*.45,T.w*.3,-T.w*.05][i];x.beginPath();x.moveTo(-12,y);x.lineTo(-4,y+7);x.lineTo(1,y-2);x.lineTo(11,y+8);x.lineWidth=5;x.strokeStyle='#fff';x.stroke();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke()}}});mir=false}
  if(G.mode==='play'&&!T.w&&!B.grab&&Object.keys(S.inv).length)label('Equip a tool below!',W/2,FY-150,22,Math.sin(G.t*9)>0?'#fff':'#ffe25a');
  for(const f of G.fx){if(f.gem)at(f.x,f.y,Math.sin(f.l*7)*.3,1,gem);else if(f.ring)ov(f.x,f.y,f.ring*(1.15-f.l*2.6),f.ring*(1.15-f.l*2.6),0,6*f.l/.3+1,f.c);else if(f.bolt){const[a,c,d,e]=f.bolt;x.beginPath();x.moveTo(a,c);for(let i=1;i<6;i++)x.lineTo(a+(d-a)*i/6+rnd(-7,7),c+(e-c)*i/6+rnd(-7,7));x.lineTo(d,e);x.lineWidth=5;x.strokeStyle=f.c;x.stroke()}else{const r=f.r*Math.min(1,f.l*4);ov(f.x,f.y,r,r,f.c,f.soft?1.5:0,'#b9a7a0')}}
  if(G.slow>0){x.fillStyle='#4a7dff26';x.fillRect(-20,-20,W+40,H+40)}
