@@ -25,7 +25,7 @@ const G={mode:'shop',t:0,atk:[],fx:[],txt:[],queue:0,next:0,combo:0,earn:0,boss:
 /* Buddy: B is his chest; the rest hangs off it as a ragdoll */
 const pt=()=>({x:200,y:200,vx:0,vy:0,px:0,py:0});
 const B={x:200,y:200,vx:0,vy:0,a:0,va:0,limp:0,hurt:0,joy:0,blink:3,grab:false,dir:1,run:0,goal:null,ph:0,ha:0,ear:[.35,-.35],ev:[0,0],h:pt(),el:[pt(),pt()],hn:[pt(),pt()],kn:[pt(),pt()],ft:[pt(),pt()]};
-const D={x:200,y:120,sp:0,a:-Math.PI/2,kick:0},P={x:200,y:120,gx:0,gy:0};
+const D={x:200,y:120,ox:200,oy:120,oa:-Math.PI/2,sp:0,a:-Math.PI/2,kick:0},P={x:200,y:120,gx:0,gy:0};
 function size(){const w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio||1,2);cv.width=w*r;cv.height=h*r;sc=Math.min(w/390,h/690);W=w/sc;H=h/sc;wallKey=''}
 addEventListener('resize',size);size();
 const floorAt=()=>G.mode==='shop'?H*.385:H-168/sc;
@@ -81,20 +81,25 @@ function blocked(o,who,nx=0,ny=-1,sv){const d=ATK[o.k],t=tool();let c=d.c*(1.15+
   if(sm){SFX.smack();pop(o.x,o.y-24,'Smack!','#fff',23);G.shake=Math.max(G.shake,3)}else SFX.block(G.combo);
   if(G.combo%10===0){pop(B.x,B.y-116,G.combo+' in a row!','#9ff0dc',25);B.joy=1.2;talk('cheer')}
   D.kick=9;ring(o.x,o.y,28,'#fff');burst(o.x,o.y,d.h>3?'#ffe25a':'#fff',6);
-  const aimed=bossUp()&&o.own;if(t.cut&&!aimed){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(1+(t.s-1)*.13)*(sm?1.5:1),sv,aimed);wear(wearOf(d))}
+  let aimed=bossUp()&&o.own;toFace(o);if(aimed&&hyp(G.boss.x-D.x,G.boss.y-D.y)<CLOSE){aimed=false;pop(o.x,o.y-46,'Too close to hurt it!','#ffd0e6',18)}if(t.cut&&!aimed){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(1+(t.s-1)*.13)*(sm?1.5:1),sv,aimed);wear(wearOf(d))}
  else{burst(o.x,o.y,'#9ff0ff',9);o.st='gone'}
  bank(c,o.x,o.y)}
 const gemPrize=()=>3+Math.ceil(S.w/5);
 function hitBoss(n){const b=G.boss;if(!b||b.dead)return;b.hp-=n;b.fl=.12;if(b.hp<=0){b.dead=.01;boom(b.x,b.y);SFX.win();SFX.gem();bank(90+S.w*22,b.x,b.y);const g=gemPrize();S.gems+=g;G.gems=g;for(let i=0;i<g;i++)G.fx.push({gem:1,x:b.x,y:b.y,vx:rnd(-170,170),vy:rnd(-300,-90),l:1.7,c:''});pop(W/2,FY*.5,'+'+g+' gems','#9ff0ff',34);G.atk.forEach(a=>{if(a.st==='in'){burst(a.x,a.y,'#fff',5);a.st='gone'}});B.joy=3;talk('cheer')}}
-function shDist(a,b){const w=tool().w;if(!w)return 999;const ux=-Math.sin(D.a),uy=Math.cos(D.a),k=clamp((a-D.x)*ux+(b-D.y)*uy,-w,w);return hyp(a-D.x-ux*k,b-D.y-uy*k)}
+/* Distance from a point to the tool's surface. Uses the tool's real size, and every spot it swept through since the last step, so fast swings can't skip past an attack. */
+function shDist(a,b){const t=tool();if(!t.w)return 999;const n=Math.min(12,Math.max(1,Math.ceil(hyp(D.x-D.ox,D.y-D.oy)/14)));let m=999;
+ for(let i=1;i<=n;i++){const k=i/n,X=D.ox+(D.x-D.ox)*k,Y=D.oy+(D.y-D.oy)*k,A=D.oa+Math.atan2(Math.sin(D.a-D.oa),Math.cos(D.a-D.oa))*k,c=Math.cos(A),s=Math.sin(A),dx=a-X,dy=b-Y;
+  m=Math.min(m,hyp(Math.max(0,Math.abs(dx*c+dy*s)-t.dp),Math.max(0,Math.abs(dy*c-dx*s)-t.w)))}return m}
+/* put a blocked attack on the outer face of the tool, so it never flies back through it */
+function toFace(o){const c=Math.cos(D.a),s=Math.sin(D.a),out=(o.x-D.x)*c+(o.y-D.y)*s,need=tool().dp+4;if(out<need){o.x+=c*(need-out);o.y+=s*(need-out)}}
 function planWave(){const w=S.w;G.fresh=Object.keys(ATK).find(k=>ATK[k].from===w)||null;const b=w%5===0;return{boss:b?BOSS[(w/5-1)%4]:null,n:b?0:Math.min(46,Math.round(7+w*1.35)),gap:Math.max(.42,1.45-w*.045)}}
-function startWave(){wake();const p=planWave();Object.assign(G,{mode:'play',atk:[],queue:p.n,gap:p.gap,next:1.1,combo:0,earn:0,gems:0,bub:0,slow:0,boss:null,ko:0,end:0,sent:0});
+function startWave(){wake();const p=planWave();S.start={hp:S.hp,marks:S.marks.map(m=>({...m}))};Object.assign(G,{mode:'play',atk:[],queue:p.n,gap:p.gap,next:1.1,combo:0,earn:0,gems:0,bub:0,slow:0,boss:null,ko:0,end:0,sent:0});
  if(p.boss){const m=28+S.w*1.6;G.boss={i:(S.w/5-1)%4,x:W/2,y:-90,hp:m,max:m,cd:2.2,t:0,st:'float',fl:0,lc:5,side:4};banner(p.boss.n,'Aim its glowing attacks back at it')}
  else banner('Wave '+S.w,!tool().w?'No tool equipped!':G.fresh?'New: '+ATK[G.fresh].n:S.w===1?'Drag anywhere to move your shield':'');
  for(const k in N)N[k].cd=1;B.goal=null;D.x=P.x=W/2;D.y=P.y=FY-190;ui()}
 const banner=(a,b)=>{G.ban={a,b,l:2}};
 function finish(won){const e=G.earn;let t;if(won){const bonus=Math.round(20+S.w*14);S.coins+=bonus;S.best=Math.max(S.best,S.w);S.w++;t=S.hp<35?'He survived. Barely.':'Buddy lives!';$('sub').textContent=`Earned ${(e+bonus).toLocaleString()} coins${G.gems?` and ${G.gems} gems`:''}. `;SFX.win();B.joy=2.5}
- else{const pity=Math.round(25+S.w*24);S.coins+=pity;S.hp=60;S.marks.splice(0,S.marks.length>>1);t='Buddy got flattened';$('sub').textContent=`Stitched back up to 60 health. You keep ${e.toLocaleString()} coins, plus ${pity} for medical bills. `}
+ else{const pity=Math.round(25+S.w*24);S.coins+=pity;S.hp=S.start?.hp||100;S.marks=S.start?.marks||[];t='Buddy got flattened';$('sub').textContent=`Back to the ${Math.ceil(S.hp)} health he started with. You keep ${e.toLocaleString()} coins, plus ${pity} for medical bills. `}
  $('ttl').textContent=t;toShop()}
 function toShop(){const p=planWave();if(!tool().w)$('sub').textContent+='Your tool broke: equip another. ';$('sub').textContent+=p.boss?`Next up: ${p.boss.n}, worth ${gemPrize()} gems.`:G.fresh?`New next wave: ${ATK[G.fresh].n}, needs strength ${ATK[G.fresh].h}.`:'';
  G.mode='shop';G.atk=[];G.boss=null;G.bub=G.slow=0;B.grab=false;G.room=Math.floor((S.w-1)/5);save();ui()}
@@ -144,10 +149,10 @@ function body(dt,real){const play=G.mode==='play',ko=G.mode==='ko',limp=ko?1:cla
  const w=Math.atan2(B.h.x-neck[0],neck[1]-B.h.y);B.ha+=Math.atan2(Math.sin(w-B.ha),Math.cos(w-B.ha))*Math.min(1,d*14);
  for(const i of[0,1]){const want=(i?-.3:.3)+clamp(-B.h.vx*.0035,-1,1)+clamp(B.h.vy*.002,-.9,.9)*(i?-1:1)-B.ha*.6;B.ev[i]+=((want-B.ear[i])*140-B.ev[i]*9)*d;B.ear[i]=clamp(B.ear[i]+B.ev[i]*d,-2,2)}}
 /* ---------- one step of the world ---------- */
-const REACH=165; /* tools stay this close to Buddy, so you guard him instead of chasing the boss */
+const CLOSE=150; /* bounces made closer to the boss than this don't hurt it, so you can't camp on it */
 function step(dt,real){G.t+=dt;clock=G.t;const play=G.mode==='play',T=tool();FY+=(floorAt()-FY)*Math.min(1,real*9);
- let tx=P.x,ty=P.y;const cy=B.y-14,ddx=tx-B.x,ddy=ty-cy,dl=hyp(ddx,ddy)||1,mn=80;if(dl<mn){tx=B.x+ddx/dl*mn;ty=cy+ddy/dl*mn}if(dl>REACH){tx=B.x+ddx/dl*REACH;ty=cy+ddy/dl*REACH}
- ty=Math.min(ty,FY-6);const ox=D.x,oy=D.y,q=Math.min(1,real*26);D.x+=(tx-D.x)*q;D.y+=(ty-D.y)*q;
+ let tx=P.x,ty=P.y;const cy=B.y-14,ddx=tx-B.x,ddy=ty-cy,dl=hyp(ddx,ddy)||1,mn=Math.max(80,46+(T.dp||0));if(dl<mn){tx=B.x+ddx/dl*mn;ty=cy+ddy/dl*mn}
+ ty=Math.min(ty,FY-6);const ox=D.ox=D.x,oy=D.oy=D.y,q=Math.min(1,real*26);D.oa=D.a;D.x+=(tx-D.x)*q;D.y+=(ty-D.y)*q;
  const svx=(D.x-ox)/real,svy=(D.y-oy)/real;D.sp=D.sp*.7+hyp(svx,svy)*.3;D.a=Math.atan2(D.y-cy,D.x-B.x);D.kick*=.8;
  body(dt,real);G.bub-=real;G.slow-=real;
  if(play){
@@ -166,7 +171,7 @@ function boss(dt){const b=G.boss;if(!b)return;b.t+=dt;b.fl-=dt;const i=BOSS[b.i]
   if((b.side-=dt)<=0){spawn(pick(i.use));b.side=Math.max(1.5,3.2-S.w*.05)} /* extra attacks from the edges, so blocking the boss alone isn't enough */if(i.lunge&&b.lc<=0){b.st='aim';b.at=.85}}
  else if(b.st==='aim'){b.at-=dt;if(b.at<=0){b.st='go';b.at=1.1;const dx=B.x-b.x,dy=B.y-14-b.y,l=hyp(dx,dy)||1;b.vx=dx/l*560;b.vy=dy/l*560}}
  else{b.at-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;let done=b.at<0||b.y>FY-20;
-  if(!B.grab&&shDist(b.x,b.y)<54){done=1;wear(8+S.w*.3);D.kick=20;G.shake=8;SFX.smack();G.combo++;pop(b.x,b.y-40,'Denied!','#fff',27);burst(b.x,b.y,'#fff',12,260)}
+  if(!B.grab&&shDist(b.x,b.y)<38){done=1;wear(8+S.w*.3);D.kick=20;G.shake=8;SFX.smack();G.combo++;pop(b.x,b.y-40,'Denied!','#fff',27);burst(b.x,b.y,'#fff',12,260)}
   else if(bodyDist(b.x,b.y)<42){done=1;if(G.bub<=0)hurt(18*(1+S.w*.014),b.x,b.y,['bruise','tear'])}
   if(done){b.st='float';b.lc=rnd(4,6)}}}
 function attacks(dt,svx,svy){const bubR=86;
@@ -185,7 +190,7 @@ function attacks(dt,svx,svy){const bubR=86;
   if(G.mode==='ko')continue;
   const dx=o.x-B.x,dy=o.y-(B.y-14),l=hyp(dx,dy)||1,nx=dx/l,ny=dy/l;
   if(G.bub>0&&l<bubR+d.r){if(o.k==='rocket')boom(o.x,o.y);bank(d.c,o.x,o.y);send(o,nx,ny,1);tone(500,.12,'sine',.12,800);continue}
-  if(!B.grab&&!o.weak&&shDist(o.x,o.y)<d.r+11){if(T.s>=d.h){blocked(o,'you',nx,ny,[svx,svy]);continue}
+  if(!B.grab&&!o.weak&&shDist(o.x,o.y)<d.r+3){if(T.s>=d.h){blocked(o,'you',nx,ny,[svx,svy]);continue}
    o.weak=1;o.dmg*=1-T.s/d.h*.85;o.vx*=.6;o.vy*=.6;D.kick=18;SFX.weak();pop(o.x,o.y-30,'Too heavy!','#ffb27d',21);G.shake=5;wear(wearOf(d)*1.8)}
   if(bodyDist(o.x,o.y)<d.r){if(o.k==='bomb'){const k=Math.max(l,d.r+40);o.vx=nx*50;o.vy*=.5;o.x=B.x+nx*k;continue}
    if(o.k==='rocket'||o.k==='meteor')boom(o.x,o.y);else burst(o.x,o.y,o.k==='tomato'?'#ef4433':'#fff',10);hurt(o.dmg,o.x,o.y,o.weak?d.mark.slice(0,1):d.mark);o.st='gone';continue}
@@ -226,7 +231,7 @@ function paint(){room();x.lineCap=x.lineJoin='round';const play=G.mode!=='shop',
   if(o.own&&o.k!=='laser'&&bossUp()){const r=ATK[o.k].r+11+Math.sin(G.t*12)*2;ov(o.x,o.y,r,r,'#ffe25a55',2.5,'#ffe25a')}
   at(o.x,o.y,o.a,1,()=>{if(o.k==='wasp'&&o.vx<0)x.scale(-1,1);DA[o.k](o)})}
  const T=tool();
- if(G.mode==='play'&&!B.grab&&T.w&&bossUp()){const{off,dist}=aimAt(D.x,D.y),on=Math.abs(off)*.85*dist<48,L=on?dist-60:Math.min(dist,190),c=Math.cos(D.a),s=Math.sin(D.a);for(let q=44;q<L;q+=17)ov(D.x+c*q,D.y+s*q,on?4.5:3.5,on?4.5:3.5,on?'#ffe25a':'#ffffff99',on?2:0)}
+ if(G.mode==='play'&&!B.grab&&T.w&&bossUp()){const{off,dist}=aimAt(D.x,D.y),on=dist>=CLOSE&&Math.abs(off)*.85*dist<48,L=on?dist-60:Math.min(dist,190),c=Math.cos(D.a),s=Math.sin(D.a);for(let q=44;q<L;q+=17)ov(D.x+c*q,D.y+s*q,on?4.5:3.5,on?4.5:3.5,on?'#ffe25a':'#ffffff99',on?2:0)}
  if(G.mode==='play'&&!B.grab&&T.w){mir=Math.cos(D.a)<0;at(D.x-Math.cos(D.a)*D.kick,D.y-Math.sin(D.a)*D.kick,D.a,1,()=>{if(mir)x.scale(1,-1);DS[T.id](T.w);const q=S.inv[S.sh].hp/T.dur;if(q<.6){const n=q<.25?3:q<.42?2:1;for(let i=0;i<n;i++){const y=[-T.w*.45,T.w*.3,-T.w*.05][i];x.beginPath();x.moveTo(-12,y);x.lineTo(-4,y+7);x.lineTo(1,y-2);x.lineTo(11,y+8);x.lineWidth=5;x.strokeStyle='#fff';x.stroke();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke()}}});mir=false}
  if(G.mode==='play'&&!T.w&&!B.grab&&Object.keys(S.inv).length)label('Equip a tool below!',W/2,FY-150,22,Math.sin(G.t*9)>0?'#fff':'#ffe25a');
  for(const f of G.fx){if(f.gem)at(f.x,f.y,Math.sin(f.l*7)*.3,1,gem);else if(f.ring)ov(f.x,f.y,f.ring*(1.15-f.l*2.6),f.ring*(1.15-f.l*2.6),0,6*f.l/.3+1,f.c);else if(f.bolt){const[a,c,d,e]=f.bolt;x.beginPath();x.moveTo(a,c);for(let i=1;i<6;i++)x.lineTo(a+(d-a)*i/6+rnd(-7,7),c+(e-c)*i/6+rnd(-7,7));x.lineTo(d,e);x.lineWidth=5;x.strokeStyle=f.c;x.stroke()}else{const r=f.r*Math.min(1,f.l*4);ov(f.x,f.y,r,r,f.c,f.soft?1.5:0,'#b9a7a0')}}
@@ -275,7 +280,7 @@ $('list').onclick=e=>{const q=e.target.closest('button');if(!q||q.disabled)retur
 $('go').onclick=startWave;$('bar').onclick=e=>{const b=e.target.closest('[data-g]');if(b)useGadget(b.dataset.g)};
 $('snd').onclick=()=>{S.mute=!S.mute;wake();save();$('sw').style.display=S.mute?'none':''};
 const setPause=v=>{if(v&&G.mode==='shop')return;paused=v;$('pause').hidden=!v};
-$('pz').onclick=()=>setPause(true);$('res').onclick=()=>setPause(false);$('quit').onclick=()=>{setPause(false);if(S.hp<=0)S.hp=60;$('ttl').textContent='Taking a breather';$('sub').textContent='Your coins are safe. ';toShop()};
+$('pz').onclick=()=>setPause(true);$('res').onclick=()=>setPause(false);$('quit').onclick=()=>{setPause(false);if(S.hp<=0)S.hp=S.start?.hp||100;$('ttl').textContent='Taking a breather';$('sub').textContent='Your coins are safe. ';toShop()};
 addEventListener('visibilitychange',()=>{if(document.hidden){save();setPause(true)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')setPause(!paused);const i='12345'.indexOf(e.key);if(i>=0&&!paused&&G.mode==='play')useGadget(GADG[i].id)});
 /* pointer: on Buddy grabs him, anywhere else drives the tool */
@@ -290,5 +295,5 @@ let last=0,hudK='';
 function hud(){const k=[Math.ceil(S.hp),S.coins,S.gems].join();if(k===hudK)return;hudK=k;$('hp').style.transform=`scaleX(${S.hp/100})`;$('hp').style.background=S.hp>60?'#6fce5a':S.hp>30?'#f7a92b':'#f0503e';$('hpt').textContent='Buddy '+Math.ceil(S.hp);$('coins').textContent=S.coins>99999?Math.floor(S.coins/1000)+'k':S.coins.toLocaleString();$('gems').innerHTML=GEM+S.gems}
 function tick(real){const ts=(G.slow>0?.38:1)*(G.mode==='ko'?.5:1);for(let i=0;i<2;i++)step(real*ts/2,real/2)}
 function frame(t){requestAnimationFrame(frame);const real=clamp((t-last)/1000,.001,.034);last=t;if(!paused)tick(real);paint();hud()}
-function boot(d){merge(d);if(S.hp<=0)S.hp=50;G.room=Math.floor((S.w-1)/5);if(S.w>1){$('ttl').textContent='Welcome back';$('sub').textContent=`Buddy has survived ${S.best} waves with you.`}ui();requestAnimationFrame(frame)}
+function boot(d){merge(d);if(S.hp<=0)S.hp=S.start?.hp||100;G.room=Math.floor((S.w-1)/5);if(S.w>1){$('ttl').textContent='Welcome back';$('sub').textContent=`Buddy has survived ${S.best} waves with you.`}ui();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);

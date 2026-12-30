@@ -1,28 +1,28 @@
 /* Everything you can buy and everything that attacks. Tune the game here. */
 
-/* Tools. c = coin price, gem = gem price, s = strength, w = half-width, dur = durability.
+/* Tools. c = coin price, gem = gem price, s = strength, w = half-width, dp = half-depth, dur = durability.
    back = how hard bounced attacks hit bosses (tools never hurt bosses themselves), coin = coin multiplier, cut = destroys attacks, slow = slows attacks nearby. */
 const SHIELDS = [
- {id:'cushion',n:'Couch cushion',c:15,w:32,s:1,dur:45,d:'Free if you have nothing else.'},
- {id:'box',n:'Cardboard box',c:40,w:38,s:1,dur:85,d:'This way up.'},
- {id:'racket',n:'Tennis racket',c:80,w:36,s:1,dur:150,back:1.6,d:'Great backhand.'},
- {id:'pan',n:'Frying pan',c:130,w:36,s:2,dur:230,back:2,d:'Bounces attacks back twice as hard.'},
- {id:'bat',n:'Baseball bat',c:190,w:42,s:2,dur:270,back:2.5,d:'Swing for the fences.'},
- {id:'brolly',n:'Umbrella',c:260,w:54,s:2,dur:320,d:'Nice and wide.'},
- {id:'board',n:'Skateboard',c:350,w:46,s:3,dur:420,back:1.5,d:'Gnarly protection.'},
- {id:'lid',n:'Bin lid',c:460,w:46,s:4,dur:560,d:'Tough enough for anvils.'},
- {id:'door',n:'Car door',c:720,w:58,s:4,dur:760,d:'Window still works.'},
- {id:'stop',n:'Stop sign',c:900,w:48,s:4,dur:900,back:2.2,d:'Attacks have to obey it.'},
- {id:'riot',n:'Riot shield',c:1250,w:60,s:5,dur:1200,d:'Handles lasers.'},
- {id:'heater',n:'Knight\'s shield',c:1700,w:56,s:5,dur:1600,back:1.5,d:'Forged for this.'},
- {id:'manhole',n:'Manhole cover',c:2300,w:52,s:6,dur:2200,back:2,d:'Stops meteors cold.'},
- {id:'blade',n:'Laser blade',c:3200,w:66,s:6,dur:2700,coin:1.5,cut:1,d:'Slices attacks for 1.5x coins.'},
- {id:'vault',n:'Vault door',c:5200,w:62,s:8,dur:4300,d:'Shrugs off pianos.'},
- {id:'glove',n:'Gravity glove',c:7500,w:72,s:8,dur:5200,slow:1,d:'Attacks near it slow to a crawl.'},
- {id:'field',n:'Force field',c:11000,w:84,s:10,dur:7000,slow:1,d:'Huge hard-light wall.'},
- {id:'crystal',n:'Crystal shield',gem:6,w:64,s:7,dur:2600,back:2,coin:1.5,d:'Boss gems, fused together.'},
- {id:'hammer',n:'Comet hammer',gem:12,w:60,s:10,dur:4500,back:5,d:'Bounces attacks back five times harder.'},
- {id:'dragon',n:'Dragon shield',gem:20,w:86,s:12,dur:8000,back:3,coin:2,d:'Stops anything. Double coins.'}];
+ {id:'cushion',n:'Couch cushion',c:15,w:32,dp:20,s:1,dur:45,d:'Free if you have nothing else.'},
+ {id:'box',n:'Cardboard box',c:40,w:38,dp:24,s:1,dur:85,d:'This way up.'},
+ {id:'racket',n:'Tennis racket',c:80,w:36,dp:20,s:1,dur:150,back:1.6,d:'Great backhand.'},
+ {id:'pan',n:'Frying pan',c:130,w:36,dp:29,s:2,dur:230,back:2,d:'Bounces attacks back twice as hard.'},
+ {id:'bat',n:'Baseball bat',c:190,w:42,dp:10,s:2,dur:270,back:2.5,d:'Swing for the fences.'},
+ {id:'brolly',n:'Umbrella',c:260,w:54,dp:24,s:2,dur:320,d:'Nice and wide.'},
+ {id:'board',n:'Skateboard',c:350,w:46,dp:17,s:3,dur:420,back:1.5,d:'Gnarly protection.'},
+ {id:'lid',n:'Bin lid',c:460,w:46,dp:40,s:4,dur:560,d:'Tough enough for anvils.'},
+ {id:'door',n:'Car door',c:720,w:58,dp:28,s:4,dur:760,d:'Window still works.'},
+ {id:'stop',n:'Stop sign',c:900,w:48,dp:41,s:4,dur:900,back:2.2,d:'Attacks have to obey it.'},
+ {id:'riot',n:'Riot shield',c:1250,w:60,dp:21,s:5,dur:1200,d:'Handles lasers.'},
+ {id:'heater',n:'Knight\'s shield',c:1700,w:56,dp:32,s:5,dur:1600,back:1.5,d:'Forged for this.'},
+ {id:'manhole',n:'Manhole cover',c:2300,w:52,dp:45,s:6,dur:2200,back:2,d:'Stops meteors cold.'},
+ {id:'blade',n:'Laser blade',c:3200,w:66,dp:11,s:6,dur:2700,coin:1.5,cut:1,d:'Slices attacks for 1.5x coins.'},
+ {id:'vault',n:'Vault door',c:5200,w:62,dp:32,s:8,dur:4300,d:'Shrugs off pianos.'},
+ {id:'glove',n:'Gravity glove',c:7500,w:72,dp:32,s:8,dur:5200,slow:1,d:'Attacks near it slow to a crawl.'},
+ {id:'field',n:'Force field',c:11000,w:84,dp:24,s:10,dur:7000,slow:1,d:'Huge hard-light wall.'},
+ {id:'crystal',n:'Crystal shield',gem:6,w:64,dp:30,s:7,dur:2600,back:2,coin:1.5,d:'Boss gems, fused together.'},
+ {id:'hammer',n:'Comet hammer',gem:12,w:60,dp:32,s:10,dur:4500,back:5,d:'Bounces attacks back five times harder.'},
+ {id:'dragon',n:'Dragon shield',gem:20,w:86,dp:38,s:12,dur:8000,back:3,coin:2,d:'Stops anything. Double coins.'}];
 
 const ARMOR = [
  {id:'sweater',n:'Wool sweater',c:150,r:.12,d:'Grandma made it. 12% less damage.'},

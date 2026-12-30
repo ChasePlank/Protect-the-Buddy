@@ -13,8 +13,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 - **Drag** anywhere to move your tool around Buddy. Swing fast for a "Smack!" and extra coins.
 - **Grab** Buddy to pull him out of the way. Your tool is put away while you hold him.
 - **Tools break.** Each block costs durability, and heavier attacks cost more. When a tool breaks, equip a spare or something else.
-- **Health carries over** between waves. Soup and first aid heal him.
-- **Every fifth wave is a boss.** Only the glowing attacks it sent can hurt it, and they fly the way your tool faces, so aim. Attacks from the sides can't hurt it. Tools stay close to Buddy and do no damage themselves. Bosses drop gems for the best tools, armor and cosmetics.
+- **Health carries over** between waves. Soup and first aid heal him. If he's flattened, he goes back to the health he had when the wave started.
+- **Every fifth wave is a boss.** Only the glowing attacks it sent can hurt it, and they fly the way your tool faces, so aim. Attacks from the sides can't hurt it. Tools do no damage themselves. Bosses drop gems for the best tools, armor and cosmetics.
 
 There are 20 tools, 5 armors, 4 helpers, 5 gadgets, 83 cosmetics, 12 attacks and 4 bosses.
 
