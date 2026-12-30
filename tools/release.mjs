@@ -3,7 +3,7 @@
 // Runs by itself on every push (see .github/workflows/version.yml), or by hand: node tools/release.mjs
 import fs from 'node:fs';
 const hash=u=>{let a=0x811c9dc5,b=0x1000193;for(const c of u){a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519)+(b>>>13)|0}return(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0')};
-const scripts=['js/data.js','js/art.js','js/game.js','js/update.js'];
+const scripts=['js/data.js','js/art.js','js/wardrobe.js','js/game.js','js/update.js'];
 const voice=fs.readdirSync('voice').filter(f=>/\.(mp3|wav|ogg)$/i.test(f)).sort().map(f=>'voice/'+f);
 const files=Object.fromEntries(['index.html','style.css',...scripts,...voice].map(p=>[p,hash(fs.readFileSync(p))]));
 const notes=fs.readFileSync('whatsnew.txt','utf8').split('\n').map(s=>s.trim()).filter(Boolean);

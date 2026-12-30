@@ -1,6 +1,17 @@
 {
- "build": 3,
+ "build": 4,
  "log": [
+  {
+   "build": 4,
+   "notes": [
+    "Repair tools in the shop, or mid-wave with duct tape. Gem tools never disappear now, they just need repairing",
+    "Tools only turn when you move them, so Buddy running around can't open a gap for lasers",
+    "Attacks too heavy for your tool glow red and say Dodge!",
+    "Replay any wave you have reached to earn coins",
+    "Helpers are useful again, and the best coin tools cost less",
+    "104 new cosmetics, with jackets you can wear over shirts"
+   ]
+  },
   {
    "build": 3,
    "notes": [
@@ -15,15 +26,17 @@
  "scripts": [
   "js/data.js",
   "js/art.js",
+  "js/wardrobe.js",
   "js/game.js",
   "js/update.js"
  ],
  "files": {
-  "index.html": "4d288992e954efe2",
-  "style.css": "c85fcff2b7d631be",
-  "js/data.js": "81e39566afea1fbe",
-  "js/art.js": "b821ea1652c5667e",
-  "js/game.js": "6d247d7eb912993d",
+  "index.html": "10aa3faa74653564",
+  "style.css": "27ff9a19d6b81a99",
+  "js/data.js": "61eabeb7036623f6",
+  "js/art.js": "628a6cafc5f115bb",
+  "js/wardrobe.js": "cc711d41aea8d11d",
+  "js/game.js": "80560a974ccc65e9",
   "js/update.js": "c59b4ad40f36f8b6"
  }
 }

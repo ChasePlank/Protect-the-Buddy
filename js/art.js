@@ -67,6 +67,7 @@ const DB=[
 const DG={
  soup(){sh('M-9 -14Q-14 -20 -9 -26M4 -14Q-1 -20 4 -26',0,3,'#fff');ov(0,-6,24,7,'#f58b3c');sh('M-24 -6Q-22 20 0 20Q22 20 24 -6Q0 5 -24 -6Z','#3b7ddd');ov(-6,-7,4,2.5,'#7bc74d',0)},
  kit(){sh('M-9 -12V-20H9V-12',0,5);rr(-24,-13,48,33,6,'#fff');rr(-4.5,-8,9,23,1,'#e2372f',0);rr(-11.5,-1,23,9,1,'#e2372f',0)},
+ tape(){ov(0,-2,21,21,'#a9b4bd');ov(0,-2,14,14,'#dfe6ea',2,'#7d8992');ov(0,-2,9,9,'#8a5230');ov(0,-2,6,6,'#f6c98c',2);sh('M10 16L28 13L26 17L29 21L10 20Z','#a9b4bd',2.5)},
  bubble(){ov(0,0,23,23,'#8fe3ff88');sh('M-14 -8Q-10 -16 -2 -17',0,4,'#fff')},
  clock(){ov(-14,-19,7,6,'#ffc933');ov(14,-19,7,6,'#ffc933');ov(0,0,21,21,'#e2372f');ov(0,0,15,15,'#fff1d6',2.5);sh('M0 -9V0H7',0,3.5)},
  horn(){rr(-20,-2,20,26,5,'#e2372f');sh('M-12 -4V-12H0L22 -23V9L0 -4Z','#ffc933')}};
@@ -189,11 +190,11 @@ function doll(o){const F=FAB[o.wear.fab]||FAB.sky,ptn=PAT[o.wear.fab],S1=SHIRT[o
  /* torso */
  at(o.x,o.y,o.a,1,()=>{sh(TORSO,F[0],0);clip(TORSO,()=>{sh('M-30 32V8Q0 26 30 -2V32Z',F[1],0);if(ptn)ptn();
    if(S1){x.fillStyle=S1.b;x.fillRect(-30,-30,60,64);S1.f()}else{rr(-9,3,19,15,3,F[2],2);for(const[a,b]of[[-6,6],[7,6],[-6,15],[7,15]])ln(a-2,b,a+2,b,1.5);for(let b=-17;b<0;b+=5)ln(-2.5,b,2.5,b,1.5);ln(0,-19,0,1,1.5)}
-   armorArt(ar)});sh(TORSO,0,3.2);
+   armorArt(ar);if(o.wear.jacket)jacket(o.wear.jacket)});sh(TORSO,0,3.2);
   if(hp<60){at(-13,14,.4,1,MARK.tear)}if(hp<30){at(9,-6,-.5,1.15,MARK.gash)}
   for(const m of o.marks)if(m.p==='t')at(m.x,m.y,m.r,.95,MARK[m.k])});
  /* arms */
- [0,1].forEach(i=>{const e=o.el[i],h=o.hn[i];limb(hs[i],e,h,8.5,i?F[0]:F[2]);if(S1){const m=S1.l?.8:.62;limb(hs[i],S1.l?e:[hs[i][0]+(e[0]-hs[i][0])*m,hs[i][1]+(e[1]-hs[i][1])*m],S1.l?[e[0]+(h[0]-e[0])*.55,e[1]+(h[1]-e[1])*.55]:0,10,S1.s)}else ln(e[0]-4,e[1],e[0]+4,e[1],1.6);
+ [0,1].forEach(i=>{const e=o.el[i],h=o.hn[i];limb(hs[i],e,h,8.5,i?F[0]:F[2]);const JK=o.wear.jacket&&JACK[o.wear.jacket],Sv=JK?.s?{s:JK.s,l:1}:S1?.s?S1:null;if(Sv){const S1=Sv,m=S1.l?.8:.62;limb(hs[i],S1.l?e:[hs[i][0]+(e[0]-hs[i][0])*m,hs[i][1]+(e[1]-hs[i][1])*m],S1.l?[e[0]+(h[0]-e[0])*.55,e[1]+(h[1]-e[1])*.55]:0,10,S1.s)}else ln(e[0]-4,e[1],e[0]+4,e[1],1.6);
   if(hp<40&&!i)fluff(e[0],e[1],.8);
   if(ar&&ar!=='sweater'){const c={pads:'#fff1d6',knight:'#c9d3da',mech:'#6b5ac2',star:'#ffe98f'}[ar];ov(hs[i][0],hs[i][1],9.5,8.5,c)}
   at(h[0],h[1],Math.atan2(h[1]-e[1],h[0]-e[0]),1,()=>{if(i)x.scale(1,-1);o.wear.glove?DV[o.wear.glove]():(ov(4,0,8,7.5,i?F[2]:F[0]),ov(1,-7,3.5,4,i?F[2]:F[0],2.3))})});
@@ -232,10 +233,11 @@ function armorArt(k){
 function icon(el,fn){const c=el.getContext('2d'),o=x,m=mir;mir=false;el.width=el.height=128;x=c;x.lineCap=x.lineJoin='round';x.translate(64,64);fn();x=o;mir=m}
 const toolIcon=t=>()=>at(0,t.id==='pan'||t.id==='racket'||t.id==='stop'||t.id==='hammer'?-6:0,['brolly','glove','field'].includes(t.id)?-.5:.45,Math.min(1.5,46/(t.w+(['pan','racket','stop'].includes(t.id)?16:4))),()=>DS[t.id](t.w));
 const styleIcon=(slot,id)=>()=>{
- if(slot==='hat')at(0,id==='astro'?0:30,0,id==='astro'?1.05:1.12,()=>doll(rest({only:1,hy:0,wear:{hat:id}})));
+ if(slot==='hat')at(0,id==='astro'?0:['flame','plunger','shark','ice','cake'].includes(id)?38:30,0,id==='sombrero'?.98:id==='astro'?1.05:['flame','plunger','shark'].includes(id)?.95:1.12,()=>doll(rest({only:1,hy:0,wear:{hat:id}})));
  else if(slot==='eye')at(0,4,0,1.45,()=>doll(rest({only:1,hy:0,joy:0,wear:{eye:id}})));
  else if(slot==='shirt')at(0,-2,0,1.75,()=>doll(rest({hy:-400,kn:[[-9,60],[9,60]],ft:[[0,900],[0,900]],wear:{shirt:id}})));
+ else if(slot==='jacket')at(0,-2,0,1.75,()=>doll(rest({hy:-400,kn:[[-9,60],[9,60]],ft:[[0,900],[0,900]],wear:{shirt:'tank',jacket:id}})));
  else if(slot==='glove')at(-8,0,-.5,2.3,DV[id]);
  else if(slot==='shoe')at(id==='flip'?-24:-10,4,0,id==='flip'?1.9:2.3,DW[id]);
- else if(slot==='back')at(id==='key'?24:0,id==='cape'?-14:0,0,id==='key'?2:id==='shell'||id==='pack'?1.45:.98,DK[id]);
+ else if(slot==='back')at(id==='key'?24:0,id==='cape'?-14:0,0,id==='key'?2:['guitar','surf','balloon','sword'].includes(id)?.95:id==='shell'||id==='pack'?1.45:.98,DK[id]);
  else at(0,11,0,.86,()=>doll(rest({wear:{fab:id}})))};

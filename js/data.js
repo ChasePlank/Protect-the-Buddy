@@ -1,7 +1,8 @@
 /* Everything you can buy and everything that attacks. Tune the game here. */
 
 /* Tools. c = coin price, gem = gem price, s = strength, w = half-width, dp = half-depth, dur = durability.
-   back = how hard bounced attacks hit bosses (tools never hurt bosses themselves), coin = coin multiplier, cut = destroys attacks, slow = slows attacks nearby, metal = magnets pull it hard. */
+   back = how hard bounced attacks hit bosses (tools never hurt bosses themselves), coin = coin multiplier, cut = destroys attacks, slow = slows attacks nearby, metal = magnets pull it hard.
+   fix = coins for a full repair (60% of the price unless given). Gem tools are never lost: at zero they just need repairing. */
 const SHIELDS = [
  {id:'cushion',n:'Couch cushion',c:15,w:32,dp:20,s:1,dur:45,d:'Free if you have nothing else.'},
  {id:'box',n:'Cardboard box',c:40,w:38,dp:24,s:1,dur:85,d:'This way up.'},
@@ -16,13 +17,13 @@ const SHIELDS = [
  {id:'riot',n:'Riot shield',c:1250,w:60,dp:21,s:5,dur:1200,d:'Handles lasers.'},
  {id:'heater',n:'Knight\'s shield',c:1700,w:56,dp:32,metal:1,s:5,dur:1600,back:1.5,d:'Forged for this.'},
  {id:'manhole',n:'Manhole cover',c:2300,w:52,dp:45,metal:1,s:6,dur:2200,back:2,d:'Stops meteors cold.'},
- {id:'blade',n:'Laser blade',c:3200,w:66,dp:11,s:6,dur:2700,coin:1.5,cut:1,d:'Slices attacks for 1.5x coins.'},
- {id:'vault',n:'Vault door',c:5200,w:62,dp:32,metal:1,s:8,dur:4300,d:'Shrugs off pianos.'},
- {id:'glove',n:'Gravity glove',c:7500,w:72,dp:32,s:8,dur:5200,slow:1,d:'Attacks near it slow to a crawl.'},
- {id:'field',n:'Force field',c:11000,w:84,dp:24,s:10,dur:7000,slow:1,d:'Huge hard-light wall.'},
- {id:'crystal',n:'Crystal shield',gem:6,w:64,dp:30,s:7,dur:2600,back:2,coin:1.5,d:'Boss gems, fused together.'},
- {id:'hammer',n:'Comet hammer',gem:12,w:60,dp:32,s:10,dur:4500,back:5,d:'Bounces attacks back five times harder.'},
- {id:'dragon',n:'Dragon shield',gem:20,w:86,dp:38,s:12,dur:8000,back:3,coin:2,d:'Stops anything. Double coins.'}];
+ {id:'blade',n:'Laser blade',c:2600,w:66,dp:11,s:6,dur:2700,coin:1.5,cut:1,d:'Slices attacks for 1.5x coins.'},
+ {id:'vault',n:'Vault door',c:3800,w:62,dp:32,metal:1,s:8,dur:4300,d:'Shrugs off pianos.'},
+ {id:'glove',n:'Gravity glove',c:5200,w:72,dp:32,s:8,dur:5200,slow:1,d:'Attacks near it slow to a crawl.'},
+ {id:'field',n:'Force field',c:7500,w:84,dp:24,s:10,dur:7000,slow:1,d:'Huge hard-light wall.'},
+ {id:'crystal',n:'Crystal shield',gem:6,fix:1800,w:64,dp:30,s:7,dur:2600,back:2,coin:1.5,d:'Boss gems, fused together.'},
+ {id:'hammer',n:'Comet hammer',gem:12,fix:3200,w:60,dp:32,s:10,dur:4500,back:5,d:'Bounces attacks back five times harder.'},
+ {id:'dragon',n:'Dragon shield',gem:20,fix:4500,w:86,dp:38,s:12,dur:8000,back:3,coin:2,d:'Stops anything. Double coins.'}];
 
 const ARMOR = [
  {id:'sweater',n:'Wool sweater',c:150,r:.12,d:'Grandma made it. 12% less damage.'},
@@ -32,17 +33,18 @@ const ARMOR = [
  {id:'star',n:'Starlight armor',gem:16,r:.68,d:'68% less damage. Made of actual star.'}];
 
 const HELP = [
- {id:'goose',n:'Guard goose',c:250,d:'Bites a light attack near the floor now and then.'},
- {id:'drone',n:'Shield drone',c:500,d:'Circles Buddy and bumps one away now and then.'},
- {id:'turret',n:'Ceiling turret',c:900,d:'Shoots down an attack every few seconds.'},
- {id:'coil',n:'Zap coil',c:1800,d:'Shocks a few attacks at once, then recharges.'}];
+ {id:'goose',n:'Guard goose',c:250,d:'Bites attacks near the floor. Upgrades let him bite heavier ones.'},
+ {id:'drone',n:'Shield drone',c:500,d:'Circles Buddy and bumps attacks away.'},
+ {id:'turret',n:'Ceiling turret',c:900,d:'Shoots attacks out of the air.'},
+ {id:'coil',n:'Zap coil',c:1800,d:'Shocks several attacks at once, then recharges.'}];
 
 const GADG = [
- {id:'soup',n:'Hot soup',c:40,heal:30,d:'Heals 30 health.'},
- {id:'kit',n:'First aid',c:110,heal:100,d:'Full health, all patched up.'},
+ {id:'soup',n:'Hot soup',s:'Soup',c:40,heal:30,d:'Heals 30 health.'},
+ {id:'kit',n:'First aid',s:'Aid',c:110,heal:100,d:'Full health, all patched up.'},
+ {id:'tape',n:'Duct tape',s:'Tape',c:90,d:'Mends 500 durability on the tool in use, mid-wave.'},
  {id:'bubble',n:'Bubble',c:70,d:'Nothing gets in for 5 seconds.'},
- {id:'clock',n:'Slow-mo',c:60,d:'Slows time for 6 seconds.'},
- {id:'horn',n:'Air horn',c:110,d:'Blasts everything off the screen.'}];
+ {id:'clock',n:'Slow-mo',s:'Slow',c:60,d:'Slows time for 6 seconds.'},
+ {id:'horn',n:'Air horn',s:'Horn',c:110,d:'Blasts everything off the screen.'}];
 
 /* Cosmetics: [id, name, coins] or [id, name, 0, gems]. The art for each id lives in art.js. */
 const STYLE = {

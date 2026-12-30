@@ -1,5 +1,6 @@
-Helpers are now backup: they act less often and leave a boss's attacks for you to bounce
-From wave 7, some attacks come from both sides at once
-Magnets drag your tool out of place from wave 12, metal tools most
-Tools pass straight over Buddy instead of being pushed around him
-The game checks for updates once a day, and you can move your save to another device
+Repair tools in the shop, or mid-wave with duct tape. Gem tools never disappear now, they just need repairing
+Tools only turn when you move them, so Buddy running around can't open a gap for lasers
+Attacks too heavy for your tool glow red and say Dodge!
+Replay any wave you have reached to earn coins
+Helpers are useful again, and the best coin tools cost less
+104 new cosmetics, with jackets you can wear over shirts
