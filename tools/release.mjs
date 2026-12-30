@@ -10,6 +10,8 @@ const notes=fs.readFileSync('whatsnew.txt','utf8').split('\n').map(s=>s.trim()).
 let old={build:0};try{old=JSON.parse(fs.readFileSync('version.json','utf8'))}catch{}
 const changed=JSON.stringify(old.files)!==JSON.stringify(files);
 const build=old.build+(changed?1:0);
-fs.writeFileSync('version.json',JSON.stringify({build,notes,scripts,files},null,1)+'\n');
-fs.writeFileSync('js/version.js',`/* Written by tools/release.mjs. Don't edit. */\nself.BUDDY=${JSON.stringify({build,scripts})};\n`);
+// keep the last 20 versions' notes, so someone who skipped a few still sees everything new
+const log=[{build,notes},...(old.log||[]).filter(l=>l.build!==build)].slice(0,20);
+fs.writeFileSync('version.json',JSON.stringify({build,log,scripts,files},null,1)+'\n');
+fs.writeFileSync('js/version.js',`/* Written by tools/release.mjs. Don't edit. */\nself.BUDDY=${JSON.stringify({build,scripts,log})};\n`);
 console.log(changed?`New version: ${build}`:`No game changes, still version ${build}`);

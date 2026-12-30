@@ -32,10 +32,10 @@ const ARMOR = [
  {id:'star',n:'Starlight armor',gem:16,r:.68,d:'68% less damage. Made of actual star.'}];
 
 const HELP = [
- {id:'goose',n:'Guard goose',c:250,d:'Bites anything low to the floor.'},
- {id:'drone',n:'Shield drone',c:500,d:'Circles Buddy and bumps attacks away.'},
- {id:'turret',n:'Ceiling turret',c:900,d:'Shoots attacks out of the air.'},
- {id:'coil',n:'Zap coil',c:1800,d:'Shocks several attacks at once.'}];
+ {id:'goose',n:'Guard goose',c:250,d:'Bites a light attack near the floor now and then.'},
+ {id:'drone',n:'Shield drone',c:500,d:'Circles Buddy and bumps one away now and then.'},
+ {id:'turret',n:'Ceiling turret',c:900,d:'Shoots down an attack every few seconds.'},
+ {id:'coil',n:'Zap coil',c:1800,d:'Shocks a few attacks at once, then recharges.'}];
 
 const GADG = [
  {id:'soup',n:'Hot soup',c:40,heal:30,d:'Heals 30 health.'},

@@ -11,7 +11,7 @@
  if(b&&b.build<=own.build){BOOT.drop().catch(()=>{});b=null}
  if(b&&flag()===String(b.build)){BOOT.failed=true;BOOT.drop().catch(()=>{});flag(null);b=null} /* it never got as far as the first frame last time: go back */
  if(!b){for(const s of own.scripts){const e=document.createElement('script');e.src=s;e.async=false;document.body.append(e)}return}
- flag(String(b.build));self.BUDDY={build:b.build,scripts:b.scripts};BOOT.media=b.media;
+ flag(String(b.build));self.BUDDY={build:b.build,scripts:b.scripts,log:b.log};BOOT.media=b.media;
  const page=new DOMParser().parseFromString(b.text['index.html'],'text/html');page.querySelectorAll('script').forEach(s=>s.remove());
  const css=document.createElement('style');css.textContent=b.text['style.css'];document.querySelector('link[href="style.css"]')?.replaceWith(css);
  document.title=page.title;document.body.innerHTML=page.body.innerHTML;

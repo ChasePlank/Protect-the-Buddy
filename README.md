@@ -11,7 +11,12 @@ Buddy is a patchwork ragdoll who runs around in a panic while tomatoes, anvils, 
 
 ### Updates
 
-The game checks GitHub when it starts. When there is a new version, the **Menu** button in the shop turns into **Update**. It downloads there and starts after a restart. Progress is kept, and if an update won't start, the game goes back to the version that came with the app.
+The game checks GitHub once a day. The first time you open it, it asks whether to download updates by itself:
+
+- **Yes:** new versions download quietly and start the next time you open the game.
+- **Ask me each time:** the **Menu** button in the shop turns into **Update** when there is one.
+
+You can change this in the Menu. After an update, a popup shows what's new, once. Progress is kept, and if an update won't start, the game goes back to the version that came with the app.
 
 ### Releasing an update
 

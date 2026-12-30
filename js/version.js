@@ -1,2 +1,2 @@
 /* Written by tools/release.mjs. Don't edit. */
-self.BUDDY={"build":2,"scripts":["js/data.js","js/art.js","js/game.js","js/update.js"]};
+self.BUDDY={"build":3,"scripts":["js/data.js","js/art.js","js/game.js","js/update.js"],"log":[{"build":3,"notes":["Helpers are now backup: they act less often and leave a boss's attacks for you to bounce","From wave 7, some attacks come from both sides at once","Magnets drag your tool out of place from wave 12, metal tools most","Tools pass straight over Buddy instead of being pushed around him","The game checks for updates once a day, and you can move your save to another device"]}]};

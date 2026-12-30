@@ -1,9 +1,16 @@
 {
- "build": 2,
- "notes": [
-  "Magnets drag your tool out of place from wave 12, metal tools most",
-  "Tools pass straight over Buddy instead of being pushed around him",
-  "The game can now update itself"
+ "build": 3,
+ "log": [
+  {
+   "build": 3,
+   "notes": [
+    "Helpers are now backup: they act less often and leave a boss's attacks for you to bounce",
+    "From wave 7, some attacks come from both sides at once",
+    "Magnets drag your tool out of place from wave 12, metal tools most",
+    "Tools pass straight over Buddy instead of being pushed around him",
+    "The game checks for updates once a day, and you can move your save to another device"
+   ]
+  }
  ],
  "scripts": [
   "js/data.js",
@@ -12,11 +19,11 @@
   "js/update.js"
  ],
  "files": {
-  "index.html": "0cc8c5fe8c6542fc",
-  "style.css": "5416b8270ccaebf8",
-  "js/data.js": "3347896bf5620b5c",
+  "index.html": "4d288992e954efe2",
+  "style.css": "c85fcff2b7d631be",
+  "js/data.js": "81e39566afea1fbe",
   "js/art.js": "b821ea1652c5667e",
-  "js/game.js": "dcc7f1f76e2c55c6",
-  "js/update.js": "dccb05de57ae6a9b"
+  "js/game.js": "6d247d7eb912993d",
+  "js/update.js": "c59b4ad40f36f8b6"
  }
 }

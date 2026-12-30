@@ -56,6 +56,8 @@ function spawn(k,src){const d=ATK[k],o={k,t:0,x:0,y:0,vx:0,vy:0,a:0,warn:d.warn|
  else if(e<.36){o.x=-30;o.y=rnd(FY*.15,FY-50)}else if(e<.72){o.x=W+30;o.y=rnd(FY*.15,FY-50)}else{o.x=rnd(20,W-20);o.y=-30}
  if(k==='laser'){o.x=clamp(o.x,18,W-18);o.y=clamp(o.y,90,FY-30);o.hurt=0;o.held=0}
  if(k==='magnet'){o.x=e<.5?-40:W+40;o.y=rnd(FY*.32,FY*.62)}if(k==='bomb')o.fuse=3.3;o.ox=o.x;o.oy=o.y;aim(o);G.atk.push(o)}
+/* from wave 7, some attacks bring a second one from the opposite side */
+function twin(k){const a=G.atk[G.atk.length-1],l=Object.keys(ATK).filter(q=>ATK[q].from<=S.w&&ATK[q].h<=Math.max(1,tool().s)&&!['laser','magnet'].includes(q)&&!ATK[q].drop&&!ATK[q].floor);spawn(pick(l));const b=G.atk[G.atk.length-1];b.x=a.x<W/2?W+30:-30;b.y=rnd(FY*.2,FY-60);b.ox=b.x;b.oy=b.y;aim(b)}
 function aim(o){const d=ATK[o.k],v=d.v*(1+Math.min(.45,S.w*.012)),T0=hyp(B.x-o.x,B.y-o.y)/(v||1),tx=clamp(B.x+B.run*Math.min(1,T0)*.45,40,W-40),dx=tx-o.x,dy=B.y-14-o.y,l=hyp(dx,dy)||1;
  if(d.floor){o.vx=Math.sign(dx)*v;o.vy=0}else if(d.arc){const T=Math.max(.7,l/v);o.vx=dx/T;o.vy=dy/T-150*T}else{o.vx=dx/l*v;o.vy=dy/l*v}o.a=Math.atan2(o.vy,o.vx)}
 const heft=o=>ATK[o.k].h,bodyDist=(a,b)=>Math.min(hyp(a-B.x,b-B.y-3)-23,hyp(a-B.h.x,b-B.h.y)-28);
@@ -82,7 +84,7 @@ function blocked(o,who,nx=0,ny=-1,sv){const d=ATK[o.k],t=tool();let c=d.c*(1.15+
   if(G.combo%10===0){pop(B.x,B.y-116,G.combo+' in a row!','#9ff0dc',25);B.joy=1.2;talk('cheer')}
   D.kick=9;ring(o.x,o.y,28,'#fff');burst(o.x,o.y,d.h>3?'#ffe25a':'#fff',6);
   const aimed=bossUp()&&o.own;toFace(o);if(t.cut&&!aimed){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(1+(t.s-1)*.13)*(sm?1.5:1),sv,aimed);wear(wearOf(d))}
- else{burst(o.x,o.y,'#9ff0ff',9);o.st='gone'}
+ else{c*=.5;burst(o.x,o.y,'#9ff0ff',9);o.st='gone'}
  bank(c,o.x,o.y)}
 const gemPrize=()=>3+Math.ceil(S.w/5);
 function hitBoss(n){const b=G.boss;if(!b||b.dead)return;b.hp-=n;b.fl=.12;if(b.hp<=0){b.dead=.01;boom(b.x,b.y);SFX.win();SFX.gem();bank(90+S.w*22,b.x,b.y);const g=gemPrize();S.gems+=g;G.gems=g;for(let i=0;i<g;i++)G.fx.push({gem:1,x:b.x,y:b.y,vx:rnd(-170,170),vy:rnd(-300,-90),l:1.7,c:''});pop(W/2,FY*.5,'+'+g+' gems','#9ff0ff',34);G.atk.forEach(a=>{if(a.st==='in'){burst(a.x,a.y,'#fff',5);a.st='gone'}});B.joy=3;talk('cheer')}}
@@ -170,7 +172,7 @@ function step(dt,real){G.t+=dt;clock=G.t;const play=G.mode==='play',T=tool();FY+
  if(D.over){D.x=B.x+Math.cos(D.a)*mn;D.y=cy+Math.sin(D.a)*mn}else{D.x=D.dx;D.y=D.dy}
  body(dt,real);G.bub-=real;G.slow-=real;
  if(play){
-  if(G.queue>0){G.next-=dt;if(G.next<=0){const all=Object.keys(ATK).filter(k=>ATK[k].from<=S.w),f=()=>Math.random()<.5?pick(all.slice(-5)):pick(all);let k=G.fresh&&(G.sent<3||Math.random()<.15)?G.fresh:f();if(k!==G.fresh&&ATK[k].h>T.s)k=f();while(k==='magnet'&&G.atk.some(o=>o.k==='magnet'))k=f();spawn(k);G.sent++;G.queue--;G.next=G.gap*rnd(.65,1.35)*(ATK[k].h>3?1.25:1)}}
+  if(G.queue>0){G.next-=dt;if(G.next<=0){const all=Object.keys(ATK).filter(k=>ATK[k].from<=S.w),f=()=>Math.random()<.5?pick(all.slice(-5)):pick(all);let k=G.fresh&&(G.sent<3||Math.random()<.15)?G.fresh:f();if(k!==G.fresh&&ATK[k].h>T.s)k=f();while(k==='magnet'&&G.atk.some(o=>o.k==='magnet'))k=f();spawn(k);if(!ATK[k].drop&&k!=='magnet'&&Math.random()<clamp((S.w-6)*.025,0,.3))twin(k);G.sent++;G.queue--;G.next=G.gap*rnd(.65,1.35)*(ATK[k].h>3?1.25:1)}}
   boss(dt);attacks(dt,svx,svy);helpers(dt);
   if(G.mode==='play'&&G.queue<=0&&(!G.boss||G.boss.dead)&&!G.atk.some(o=>o.st==='in')){G.end+=real;if(G.end>(G.gems?2.2:1.1))finish(true)}else G.end=0}
  if(G.mode==='ko'){G.ko+=real;attacks(dt,0,0);if(G.ko>2.6)finish(false)}
@@ -218,13 +220,14 @@ function laser(o,dt){const T=tool(),by=B.y-10;if(o.t<.95){const w=Math.atan2(by-
  o.end=1500;const cover=T.w&&sl>0&&sl<al&&so<T.w*.95;if(G.bub>0&&of<84){o.end=al-80;return}
  let k=1;if(cover){o.end=sl;o.held+=dt;k=1-Math.min(1,T.s/5);if(Math.random()<.5)burst(D.x,D.y,'#ff4fa3',2,240);if(k>0)wear(dt*14)}
  if(of<40&&k>0&&G.mode==='play'){if(!cover)o.end=al-22;o.hurt+=dt*k;o.tick=(o.tick||0)-dt;if(o.tick<=0){o.tick=.25;hurt(o.dmg*.28*k,o.x,o.y,o.n?null:ATK.laser.mark);o.n=1;B.vx*=.4}}}
-function helpers(dt){const live=G.atk.filter(o=>o.st==='in'&&o.warn<=0&&o.k!=='laser'&&o.k!=='magnet'&&o.x>0&&o.x<W&&o.y>0),L=S.lv;
- if(L.goose){const g=N.goose,l=L.goose;g.cd-=dt;g.bite-=dt;const t=live.filter(o=>o.y>FY-140&&heft(o)<=1+l&&!o.weak).sort((a,b)=>Math.abs(a.x-g.x)-Math.abs(b.x-g.x))[0];
-  if(t&&g.cd<=0){g.dir=t.x>g.x?1:-1;g.x+=g.dir*(170+l*40)*dt;if(Math.abs(t.x-g.x)<42){g.bite=.25;g.cd=3.4-l*.45;SFX.honk();blocked(t,'goose')}}else{g.x+=g.dir*36*dt;if(g.x<40)g.dir=1;if(g.x>W-40)g.dir=-1}}
- if(L.drone){const d=N.drone,l=L.drone;d.a+=dt*(1.3+l*.3);d.cd-=dt;d.x=B.x+Math.cos(d.a)*112;d.y=Math.min(FY-22,B.y-14+Math.sin(d.a)*104);if(d.cd<=0)for(const o of live)if(o.st==='in'&&heft(o)<=1+l&&hyp(o.x-d.x,o.y-d.y)<ATK[o.k].r+28){blocked(o,'drone');d.cd=1.6-l*.22;tone(700,.08,'triangle',.12);break}}
- if(L.turret){const t=N.turret,l=L.turret,ty=88,tx=W*.24;t.cd-=dt;const o=live.filter(o=>o.st==='in'&&heft(o)<=l*2).sort((a,b)=>hyp(a.x-B.x,a.y-B.y)-hyp(b.x-B.x,b.y-B.y))[0],g=o;
-  if(g){t.a=Math.atan2(g.y-ty,g.x-tx);if(t.cd<=0){t.cd=3.4-l*.5;bolt(tx,ty,g.x,g.y,'#ffe25a');tone(900,.07,'square',.05,300);blocked(o,'turret')}}}
- if(L.coil){const c=N.coil,l=L.coil,cx=W-34,cy=FY-56;c.cd-=dt;c.f-=dt;if(c.cd<=0){const z=live.filter(o=>o.st==='in'&&heft(o)<=1+l*2&&hyp(o.x-B.x,o.y-B.y)<230).slice(0,1+l);if(z.length){c.cd=6-l*.6;c.f=.2;SFX.zap();z.forEach(o=>{bolt(cx,cy,o.x,o.y,'#9ff0ff');blocked(o,'coil')})}}}}
+/* Helpers are backup, not the plan: slow to recharge, and they leave the boss's own attacks alone so you can aim them back. */
+function helpers(dt){const live=G.atk.filter(o=>o.st==='in'&&!o.own&&o.warn<=0&&o.k!=='laser'&&o.k!=='magnet'&&o.x>0&&o.x<W&&o.y>0),L=S.lv;
+ if(L.goose){const g=N.goose,l=L.goose;g.cd-=dt;g.bite-=dt;const t=live.filter(o=>o.y>FY-140&&heft(o)<=1+(l>>1)&&!o.weak).sort((a,b)=>Math.abs(a.x-g.x)-Math.abs(b.x-g.x))[0];
+  if(t&&g.cd<=0){g.dir=t.x>g.x?1:-1;g.x+=g.dir*(170+l*40)*dt;if(Math.abs(t.x-g.x)<42){g.bite=.25;g.cd=13-l;SFX.honk();blocked(t,'goose')}}else{g.x+=g.dir*36*dt;if(g.x<40)g.dir=1;if(g.x>W-40)g.dir=-1}}
+ if(L.drone){const d=N.drone,l=L.drone;d.a+=dt*(1.3+l*.3);d.cd-=dt;d.x=B.x+Math.cos(d.a)*112;d.y=Math.min(FY-22,B.y-14+Math.sin(d.a)*104);if(d.cd<=0)for(const o of live)if(o.st==='in'&&heft(o)<=1+(l>>1)&&hyp(o.x-d.x,o.y-d.y)<ATK[o.k].r+28){blocked(o,'drone');d.cd=12-l;tone(700,.08,'triangle',.12);break}}
+ if(L.turret){const t=N.turret,l=L.turret,ty=88,tx=W*.24;t.cd-=dt;const o=live.filter(o=>o.st==='in'&&heft(o)<=1+Math.ceil(l*.6)).sort((a,b)=>hyp(a.x-B.x,a.y-B.y)-hyp(b.x-B.x,b.y-B.y))[0],g=o;
+  if(g){t.a=Math.atan2(g.y-ty,g.x-tx);if(t.cd<=0){t.cd=13-l;bolt(tx,ty,g.x,g.y,'#ffe25a');tone(900,.07,'square',.05,300);blocked(o,'turret')}}}
+ if(L.coil){const c=N.coil,l=L.coil,cx=W-34,cy=FY-56;c.cd-=dt;c.f-=dt;if(c.cd<=0){const z=live.filter(o=>o.st==='in'&&heft(o)<=2+(l>>1)&&hyp(o.x-B.x,o.y-B.y)<230).slice(0,1+Math.ceil(l/2));if(z.length){c.cd=20-l*1.4;c.f=.2;SFX.zap();z.forEach(o=>{bolt(cx,cy,o.x,o.y,'#9ff0ff');blocked(o,'coil')})}}}}
 /* ---------- paint ---------- */
 function paint(){room();x.lineCap=x.lineJoin='round';const play=G.mode!=='shop',L=S.lv;lookAt=B;
  if(L.turret)at(W*.24,play?88:96,0,play?1:.8,DH.turret);if(L.coil)at(W-34,FY-31,0,1,DH.coil);
@@ -299,7 +302,7 @@ $('pz').onclick=()=>setPause(true);$('res').onclick=()=>setPause(false);$('quit'
 addEventListener('visibilitychange',()=>{if(document.hidden){save();setPause(true)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')setPause(!paused);const i='12345'.indexOf(e.key);if(i>=0&&!paused&&G.mode==='play')useGadget(GADG[i].id)});
 /* Android's Back button: true means the game used it */
-self.onBack=()=>{if(!$('sheet').hidden){$('sheet').hidden=true;return true}if(G.mode!=='shop'){setPause(!paused);return true}save();return false};
+self.onBack=()=>{if(!$('pop').hidden){$('pop').hidden=true;return true}if(!$('sheet').hidden){$('sheet').hidden=true;return true}if(G.mode!=='shop'){setPause(!paused);return true}save();return false};
 /* pointers: one that lands on Buddy carries him, any other drives the tool. With two fingers you can do both at once. */
 let grabId=null,toolId=null;
 const spot=e=>[e.clientX/sc,e.clientY/sc];
