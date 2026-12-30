@@ -69,7 +69,7 @@ function hurt(n,a,b,kinds){if(G.mode!=='play'||G.bub>0)return;const ar=armor();n
  for(const p of[B.h,...B.el,...B.hn,...B.kn,...B.ft]){p.vx+=dx/l*rnd(50,190);p.vy-=rnd(0,190)}
  if(kinds)addMark(kinds,a,b);burst(B.x+rnd(-8,8),B.y-16,'#fff',4+Math.min(12,n*.7),130,1);
  pop(B.x+rnd(-20,20),B.y-86,'-'+Math.max(1,Math.round(n)),'#ff8d7d',25);SFX.hurt();talk('hurt',.4);
- if(S.hp<=0){S.hp=0;G.mode='ko';G.ko=0;SFX.ko();talk('ko',1,3);B.vy-=190;B.va+=9;B.grab=false;burst(B.x,B.y,'#fff',22,240,1)}}
+ if(S.hp<=0){S.hp=0;G.mode='ko';G.ko=0;SFX.ko();talk('ko',1,3);B.vy-=190;B.va+=9;B.grab=false;grabId=null;burst(B.x,B.y,'#fff',22,240,1)}}
 /* Knock an attack away. Only attacks the boss sent (o.own) can hurt it, and only if you aim: they fly the way your tool faces. */
 const bossUp=()=>G.boss&&!G.boss.dead;
 function aimAt(ox,oy){const b=G.boss,to=Math.atan2(b.y-oy,b.x-ox),off=Math.atan2(Math.sin(D.a-to),Math.cos(D.a-to));return{to,off,dist:hyp(b.x-ox,b.y-oy)}}
@@ -81,7 +81,7 @@ function blocked(o,who,nx=0,ny=-1,sv){const d=ATK[o.k],t=tool();let c=d.c*(1.15+
   if(sm){SFX.smack();pop(o.x,o.y-24,'Smack!','#fff',23);G.shake=Math.max(G.shake,3)}else SFX.block(G.combo);
   if(G.combo%10===0){pop(B.x,B.y-116,G.combo+' in a row!','#9ff0dc',25);B.joy=1.2;talk('cheer')}
   D.kick=9;ring(o.x,o.y,28,'#fff');burst(o.x,o.y,d.h>3?'#ffe25a':'#fff',6);
-  let aimed=bossUp()&&o.own;toFace(o);if(aimed&&hyp(G.boss.x-D.x,G.boss.y-D.y)<CLOSE){aimed=false;pop(o.x,o.y-46,'Too close to hurt it!','#ffd0e6',18)}if(t.cut&&!aimed){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(1+(t.s-1)*.13)*(sm?1.5:1),sv,aimed);wear(wearOf(d))}
+  const aimed=bossUp()&&o.own;toFace(o);if(t.cut&&!aimed){o.st='gone';burst(o.x,o.y,'#ff4fa3',12,240)}else send(o,nx,ny,(t.back||1)*(1+(t.s-1)*.13)*(sm?1.5:1),sv,aimed);wear(wearOf(d))}
  else{burst(o.x,o.y,'#9ff0ff',9);o.st='gone'}
  bank(c,o.x,o.y)}
 const gemPrize=()=>3+Math.ceil(S.w/5);
@@ -102,7 +102,7 @@ function finish(won){const e=G.earn;let t;if(won){const bonus=Math.round(20+S.w*
  else{const pity=Math.round(25+S.w*24);S.coins+=pity;S.hp=S.start?.hp||100;S.marks=S.start?.marks||[];t='Buddy got flattened';$('sub').textContent=`Back to the ${Math.ceil(S.hp)} health he started with. You keep ${e.toLocaleString()} coins, plus ${pity} for medical bills. `}
  $('ttl').textContent=t;toShop()}
 function toShop(){const p=planWave();if(!tool().w)$('sub').textContent+='Your tool broke: equip another. ';$('sub').textContent+=p.boss?`Next up: ${p.boss.n}, worth ${gemPrize()} gems.`:G.fresh?`New next wave: ${ATK[G.fresh].n}, needs strength ${ATK[G.fresh].h}.`:'';
- G.mode='shop';G.atk=[];G.boss=null;G.bub=G.slow=0;B.grab=false;G.room=Math.floor((S.w-1)/5);save();ui()}
+ G.mode='shop';G.atk=[];G.boss=null;G.bub=G.slow=0;B.grab=false;grabId=null;G.room=Math.floor((S.w-1)/5);save();ui()}
 function useGadget(id){const it=GADG.find(g=>g.id===id),shop=G.mode==='shop';if(!S.g[id]||!shop&&G.mode!=='play'||shop&&!it.heal)return;if(it.heal&&S.hp>=100){pop(B.x,B.y-90,'Already full');return}
  S.g[id]--;if(it.heal)heal(it.heal);
  if(id==='bubble'){G.bub=5;tone(300,.3,'sine',.16,900)}if(id==='clock'){G.slow=6;tone(800,.5,'sine',.14,160)}
@@ -149,7 +149,6 @@ function body(dt,real){const play=G.mode==='play',ko=G.mode==='ko',limp=ko?1:cla
  const w=Math.atan2(B.h.x-neck[0],neck[1]-B.h.y);B.ha+=Math.atan2(Math.sin(w-B.ha),Math.cos(w-B.ha))*Math.min(1,d*14);
  for(const i of[0,1]){const want=(i?-.3:.3)+clamp(-B.h.vx*.0035,-1,1)+clamp(B.h.vy*.002,-.9,.9)*(i?-1:1)-B.ha*.6;B.ev[i]+=((want-B.ear[i])*140-B.ev[i]*9)*d;B.ear[i]=clamp(B.ear[i]+B.ev[i]*d,-2,2)}}
 /* ---------- one step of the world ---------- */
-const CLOSE=150; /* bounces made closer to the boss than this don't hurt it, so you can't camp on it */
 function step(dt,real){G.t+=dt;clock=G.t;const play=G.mode==='play',T=tool();FY+=(floorAt()-FY)*Math.min(1,real*9);
  let tx=P.x,ty=P.y;const cy=B.y-14,ddx=tx-B.x,ddy=ty-cy,dl=hyp(ddx,ddy)||1,mn=Math.max(80,46+(T.dp||0));if(dl<mn){tx=B.x+ddx/dl*mn;ty=cy+ddy/dl*mn}
  ty=Math.min(ty,FY-6);const ox=D.ox=D.x,oy=D.oy=D.y,q=Math.min(1,real*26);D.oa=D.a;D.x+=(tx-D.x)*q;D.y+=(ty-D.y)*q;
@@ -171,7 +170,7 @@ function boss(dt){const b=G.boss;if(!b)return;b.t+=dt;b.fl-=dt;const i=BOSS[b.i]
   if((b.side-=dt)<=0){spawn(pick(i.use));b.side=Math.max(1.5,3.2-S.w*.05)} /* extra attacks from the edges, so blocking the boss alone isn't enough */if(i.lunge&&b.lc<=0){b.st='aim';b.at=.85}}
  else if(b.st==='aim'){b.at-=dt;if(b.at<=0){b.st='go';b.at=1.1;const dx=B.x-b.x,dy=B.y-14-b.y,l=hyp(dx,dy)||1;b.vx=dx/l*560;b.vy=dy/l*560}}
  else{b.at-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;let done=b.at<0||b.y>FY-20;
-  if(!B.grab&&shDist(b.x,b.y)<38){done=1;wear(8+S.w*.3);D.kick=20;G.shake=8;SFX.smack();G.combo++;pop(b.x,b.y-40,'Denied!','#fff',27);burst(b.x,b.y,'#fff',12,260)}
+  if(shDist(b.x,b.y)<38){done=1;wear(8+S.w*.3);D.kick=20;G.shake=8;SFX.smack();G.combo++;pop(b.x,b.y-40,'Denied!','#fff',27);burst(b.x,b.y,'#fff',12,260)}
   else if(bodyDist(b.x,b.y)<42){done=1;if(G.bub<=0)hurt(18*(1+S.w*.014),b.x,b.y,['bruise','tear'])}
   if(done){b.st='float';b.lc=rnd(4,6)}}}
 function attacks(dt,svx,svy){const bubR=86;
@@ -190,7 +189,7 @@ function attacks(dt,svx,svy){const bubR=86;
   if(G.mode==='ko')continue;
   const dx=o.x-B.x,dy=o.y-(B.y-14),l=hyp(dx,dy)||1,nx=dx/l,ny=dy/l;
   if(G.bub>0&&l<bubR+d.r){if(o.k==='rocket')boom(o.x,o.y);bank(d.c,o.x,o.y);send(o,nx,ny,1);tone(500,.12,'sine',.12,800);continue}
-  if(!B.grab&&!o.weak&&shDist(o.x,o.y)<d.r+3){if(T.s>=d.h){blocked(o,'you',nx,ny,[svx,svy]);continue}
+  if(!o.weak&&shDist(o.x,o.y)<d.r+3){if(T.s>=d.h){blocked(o,'you',nx,ny,[svx,svy]);continue}
    o.weak=1;o.dmg*=1-T.s/d.h*.85;o.vx*=.6;o.vy*=.6;D.kick=18;SFX.weak();pop(o.x,o.y-30,'Too heavy!','#ffb27d',21);G.shake=5;wear(wearOf(d)*1.8)}
   if(bodyDist(o.x,o.y)<d.r){if(o.k==='bomb'){const k=Math.max(l,d.r+40);o.vx=nx*50;o.vy*=.5;o.x=B.x+nx*k;continue}
    if(o.k==='rocket'||o.k==='meteor')boom(o.x,o.y);else burst(o.x,o.y,o.k==='tomato'?'#ef4433':'#fff',10);hurt(o.dmg,o.x,o.y,o.weak?d.mark.slice(0,1):d.mark);o.st='gone';continue}
@@ -201,7 +200,7 @@ function laser(o,dt){const T=tool(),by=B.y-10;if(o.t<.95){const w=Math.atan2(by-
  {const w=Math.atan2(by-o.y,B.x-o.x);o.a+=clamp(Math.atan2(Math.sin(w-o.a),Math.cos(w-o.a)),-.5*dt,.5*dt)}
  if(o.t>2){if(o.held>.3&&o.hurt<.12)blocked(o,'you');o.st='gone';return}
  const c=Math.cos(o.a),s=Math.sin(o.a),al=(B.x-o.x)*c+(by-o.y)*s,of=Math.abs((by-o.y)*c-(B.x-o.x)*s),sl=(D.x-o.x)*c+(D.y-o.y)*s,so=Math.abs((D.y-o.y)*c-(D.x-o.x)*s);
- o.end=1500;const cover=!B.grab&&T.w&&sl>0&&sl<al&&so<T.w*.95;if(G.bub>0&&of<84){o.end=al-80;return}
+ o.end=1500;const cover=T.w&&sl>0&&sl<al&&so<T.w*.95;if(G.bub>0&&of<84){o.end=al-80;return}
  let k=1;if(cover){o.end=sl;o.held+=dt;k=1-Math.min(1,T.s/5);if(Math.random()<.5)burst(D.x,D.y,'#ff4fa3',2,240);if(k>0)wear(dt*14)}
  if(of<40&&k>0&&G.mode==='play'){if(!cover)o.end=al-22;o.hurt+=dt*k;o.tick=(o.tick||0)-dt;if(o.tick<=0){o.tick=.25;hurt(o.dmg*.28*k,o.x,o.y,o.n?null:ATK.laser.mark);o.n=1;B.vx*=.4}}}
 function helpers(dt){const live=G.atk.filter(o=>o.st==='in'&&o.warn<=0&&o.k!=='laser'&&o.x>0&&o.x<W&&o.y>0),L=S.lv;
@@ -231,9 +230,9 @@ function paint(){room();x.lineCap=x.lineJoin='round';const play=G.mode!=='shop',
   if(o.own&&o.k!=='laser'&&bossUp()){const r=ATK[o.k].r+11+Math.sin(G.t*12)*2;ov(o.x,o.y,r,r,'#ffe25a55',2.5,'#ffe25a')}
   at(o.x,o.y,o.a,1,()=>{if(o.k==='wasp'&&o.vx<0)x.scale(-1,1);DA[o.k](o)})}
  const T=tool();
- if(G.mode==='play'&&!B.grab&&T.w&&bossUp()){const{off,dist}=aimAt(D.x,D.y),on=dist>=CLOSE&&Math.abs(off)*.85*dist<48,L=on?dist-60:Math.min(dist,190),c=Math.cos(D.a),s=Math.sin(D.a);for(let q=44;q<L;q+=17)ov(D.x+c*q,D.y+s*q,on?4.5:3.5,on?4.5:3.5,on?'#ffe25a':'#ffffff99',on?2:0)}
- if(G.mode==='play'&&!B.grab&&T.w){mir=Math.cos(D.a)<0;at(D.x-Math.cos(D.a)*D.kick,D.y-Math.sin(D.a)*D.kick,D.a,1,()=>{if(mir)x.scale(1,-1);DS[T.id](T.w);const q=S.inv[S.sh].hp/T.dur;if(q<.6){const n=q<.25?3:q<.42?2:1;for(let i=0;i<n;i++){const y=[-T.w*.45,T.w*.3,-T.w*.05][i];x.beginPath();x.moveTo(-12,y);x.lineTo(-4,y+7);x.lineTo(1,y-2);x.lineTo(11,y+8);x.lineWidth=5;x.strokeStyle='#fff';x.stroke();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke()}}});mir=false}
- if(G.mode==='play'&&!T.w&&!B.grab&&Object.keys(S.inv).length)label('Equip a tool below!',W/2,FY-150,22,Math.sin(G.t*9)>0?'#fff':'#ffe25a');
+ if(G.mode==='play'&&T.w&&bossUp()){const{off,dist}=aimAt(D.x,D.y),on=Math.abs(off)*.85*dist<48,L=on?dist-60:Math.min(dist,190),c=Math.cos(D.a),s=Math.sin(D.a);for(let q=44;q<L;q+=17)ov(D.x+c*q,D.y+s*q,on?4.5:3.5,on?4.5:3.5,on?'#ffe25a':'#ffffff99',on?2:0)}
+ if(G.mode==='play'&&T.w){mir=Math.cos(D.a)<0;at(D.x-Math.cos(D.a)*D.kick,D.y-Math.sin(D.a)*D.kick,D.a,1,()=>{if(mir)x.scale(1,-1);DS[T.id](T.w);const q=S.inv[S.sh].hp/T.dur;if(q<.6){const n=q<.25?3:q<.42?2:1;for(let i=0;i<n;i++){const y=[-T.w*.45,T.w*.3,-T.w*.05][i];x.beginPath();x.moveTo(-12,y);x.lineTo(-4,y+7);x.lineTo(1,y-2);x.lineTo(11,y+8);x.lineWidth=5;x.strokeStyle='#fff';x.stroke();x.lineWidth=2.5;x.strokeStyle=INK;x.stroke()}}});mir=false}
+ if(G.mode==='play'&&!T.w&&Object.keys(S.inv).length)label('Equip a tool below!',W/2,FY-150,22,Math.sin(G.t*9)>0?'#fff':'#ffe25a');
  for(const f of G.fx){if(f.gem)at(f.x,f.y,Math.sin(f.l*7)*.3,1,gem);else if(f.ring)ov(f.x,f.y,f.ring*(1.15-f.l*2.6),f.ring*(1.15-f.l*2.6),0,6*f.l/.3+1,f.c);else if(f.bolt){const[a,c,d,e]=f.bolt;x.beginPath();x.moveTo(a,c);for(let i=1;i<6;i++)x.lineTo(a+(d-a)*i/6+rnd(-7,7),c+(e-c)*i/6+rnd(-7,7));x.lineTo(d,e);x.lineWidth=5;x.strokeStyle=f.c;x.stroke()}else{const r=f.r*Math.min(1,f.l*4);ov(f.x,f.y,r,r,f.c,f.soft?1.5:0,'#b9a7a0')}}
  if(G.slow>0){x.fillStyle='#4a7dff26';x.fillRect(-20,-20,W+40,H+40)}
  for(const t of G.txt){x.globalAlpha=Math.min(1,t.l*2.5);x.font=`${t.s}px "Titan One",Nunito,sans-serif`;const w=x.measureText(t.t).width/2+8;label(t.t,clamp(t.x,w,W-w),t.y,t.s,t.c)}x.globalAlpha=1;
@@ -283,13 +282,15 @@ const setPause=v=>{if(v&&G.mode==='shop')return;paused=v;$('pause').hidden=!v};
 $('pz').onclick=()=>setPause(true);$('res').onclick=()=>setPause(false);$('quit').onclick=()=>{setPause(false);if(S.hp<=0)S.hp=S.start?.hp||100;$('ttl').textContent='Taking a breather';$('sub').textContent='Your coins are safe. ';toShop()};
 addEventListener('visibilitychange',()=>{if(document.hidden){save();setPause(true)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='p')setPause(!paused);const i='12345'.indexOf(e.key);if(i>=0&&!paused&&G.mode==='play')useGadget(GADG[i].id)});
-/* pointer: on Buddy grabs him, anywhere else drives the tool */
-let pid=null;
-function mv(e){P.gx=e.clientX/sc;P.gy=e.clientY/sc;if(!B.grab){P.x=P.gx;P.y=P.gy-(e.pointerType==='touch'?46:0)}}
-cv.addEventListener('pointerdown',e=>{wake();if(pid!==null&&e.pointerId!==pid)return;pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(_){}const a=e.clientX/sc,b=e.clientY/sc;
- if(bodyDist(a,b)<16){if(G.mode==='play'){B.grab=true;B.limp=0;P.gx=a;P.gy=b}else if(G.mode==='shop'){B.vy=-230;B.limp=.5;B.va=rnd(-6,6);B.joy=1;tone(500,.12,'triangle',.12,900);talk('poke')}}else mv(e)});
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.pointerId!==pid)return;mv(e)});
-const up=e=>{if(e.pointerId===pid){pid=null;B.grab=false}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* pointers: one that lands on Buddy carries him, any other drives the tool. With two fingers you can do both at once. */
+let grabId=null,toolId=null;
+const spot=e=>[e.clientX/sc,e.clientY/sc];
+function moveTool(e){const[a,b]=spot(e);P.x=a;P.y=b-(e.pointerType==='touch'?46:0)}
+cv.addEventListener('pointerdown',e=>{wake();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[a,b]=spot(e);
+ if(grabId===null&&bodyDist(a,b)<16){if(G.mode==='play'){grabId=e.pointerId;B.grab=true;B.limp=0;P.gx=a;P.gy=b;P.x=D.x;P.y=D.y}else if(G.mode==='shop'){B.vy=-230;B.limp=.5;B.va=rnd(-6,6);B.joy=1;tone(500,.12,'triangle',.12,900);talk('poke')}}
+ else if(toolId===null){toolId=e.pointerId;moveTool(e)}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===grabId){[P.gx,P.gy]=spot(e)}else if(e.pointerId===toolId||e.pointerType!=='touch')moveTool(e)});
+const up=e=>{if(e.pointerId===grabId){grabId=null;B.grab=false}if(e.pointerId===toolId)toolId=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- loop ---------- */
 let last=0,hudK='';
 function hud(){const k=[Math.ceil(S.hp),S.coins,S.gems].join();if(k===hudK)return;hudK=k;$('hp').style.transform=`scaleX(${S.hp/100})`;$('hp').style.background=S.hp>60?'#6fce5a':S.hp>30?'#f7a92b':'#f0503e';$('hpt').textContent='Buddy '+Math.ceil(S.hp);$('coins').textContent=S.coins>99999?Math.floor(S.coins/1000)+'k':S.coins.toLocaleString();$('gems').innerHTML=GEM+S.gems}
