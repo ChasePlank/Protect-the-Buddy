@@ -1,23 +1,23 @@
 /* Everything you can buy and everything that attacks. Tune the game here. */
 
 /* Tools. c = coin price, gem = gem price, s = strength, w = half-width, dp = half-depth, dur = durability.
-   back = how hard bounced attacks hit bosses (tools never hurt bosses themselves), coin = coin multiplier, cut = destroys attacks, slow = slows attacks nearby. */
+   back = how hard bounced attacks hit bosses (tools never hurt bosses themselves), coin = coin multiplier, cut = destroys attacks, slow = slows attacks nearby, metal = magnets pull it hard. */
 const SHIELDS = [
  {id:'cushion',n:'Couch cushion',c:15,w:32,dp:20,s:1,dur:45,d:'Free if you have nothing else.'},
  {id:'box',n:'Cardboard box',c:40,w:38,dp:24,s:1,dur:85,d:'This way up.'},
  {id:'racket',n:'Tennis racket',c:80,w:36,dp:20,s:1,dur:150,back:1.6,d:'Great backhand.'},
- {id:'pan',n:'Frying pan',c:130,w:36,dp:29,s:2,dur:230,back:2,d:'Bounces attacks back twice as hard.'},
+ {id:'pan',n:'Frying pan',c:130,w:36,dp:29,metal:1,s:2,dur:230,back:2,d:'Bounces attacks back twice as hard.'},
  {id:'bat',n:'Baseball bat',c:190,w:42,dp:10,s:2,dur:270,back:2.5,d:'Swing for the fences.'},
  {id:'brolly',n:'Umbrella',c:260,w:54,dp:24,s:2,dur:320,d:'Nice and wide.'},
  {id:'board',n:'Skateboard',c:350,w:46,dp:17,s:3,dur:420,back:1.5,d:'Gnarly protection.'},
- {id:'lid',n:'Bin lid',c:460,w:46,dp:40,s:4,dur:560,d:'Tough enough for anvils.'},
- {id:'door',n:'Car door',c:720,w:58,dp:28,s:4,dur:760,d:'Window still works.'},
- {id:'stop',n:'Stop sign',c:900,w:48,dp:41,s:4,dur:900,back:2.2,d:'Attacks have to obey it.'},
+ {id:'lid',n:'Bin lid',c:460,w:46,dp:40,metal:1,s:4,dur:560,d:'Tough enough for anvils.'},
+ {id:'door',n:'Car door',c:720,w:58,dp:28,metal:1,s:4,dur:760,d:'Window still works.'},
+ {id:'stop',n:'Stop sign',c:900,w:48,dp:41,metal:1,s:4,dur:900,back:2.2,d:'Attacks have to obey it.'},
  {id:'riot',n:'Riot shield',c:1250,w:60,dp:21,s:5,dur:1200,d:'Handles lasers.'},
- {id:'heater',n:'Knight\'s shield',c:1700,w:56,dp:32,s:5,dur:1600,back:1.5,d:'Forged for this.'},
- {id:'manhole',n:'Manhole cover',c:2300,w:52,dp:45,s:6,dur:2200,back:2,d:'Stops meteors cold.'},
+ {id:'heater',n:'Knight\'s shield',c:1700,w:56,dp:32,metal:1,s:5,dur:1600,back:1.5,d:'Forged for this.'},
+ {id:'manhole',n:'Manhole cover',c:2300,w:52,dp:45,metal:1,s:6,dur:2200,back:2,d:'Stops meteors cold.'},
  {id:'blade',n:'Laser blade',c:3200,w:66,dp:11,s:6,dur:2700,coin:1.5,cut:1,d:'Slices attacks for 1.5x coins.'},
- {id:'vault',n:'Vault door',c:5200,w:62,dp:32,s:8,dur:4300,d:'Shrugs off pianos.'},
+ {id:'vault',n:'Vault door',c:5200,w:62,dp:32,metal:1,s:8,dur:4300,d:'Shrugs off pianos.'},
  {id:'glove',n:'Gravity glove',c:7500,w:72,dp:32,s:8,dur:5200,slow:1,d:'Attacks near it slow to a crawl.'},
  {id:'field',n:'Force field',c:11000,w:84,dp:24,s:10,dur:7000,slow:1,d:'Huge hard-light wall.'},
  {id:'crystal',n:'Crystal shield',gem:6,w:64,dp:30,s:7,dur:2600,back:2,coin:1.5,d:'Boss gems, fused together.'},
@@ -66,6 +66,7 @@ const ATK = {
  anvil:{n:'Anvils',from:8,dmg:23,h:4,r:23,v:0,c:12,warn:.9,drop:1,mark:['bump','bruise','tear']},
  saw:{n:'Saw blades',from:9,dmg:15,h:3,r:22,v:215,c:11,floor:1,mark:['gash']},
  rocket:{n:'Rockets',from:11,dmg:20,h:3,r:14,v:175,c:14,mark:['soot','soot','tear']},
+ magnet:{n:'Magnets',from:12,dmg:0,h:1,r:24,v:0,c:14,warn:.8,mark:[]}, /* never hits Buddy: it drags your tool out of place */
  laser:{n:'Lasers',from:13,dmg:26,h:5,r:0,v:0,c:16,mark:['scorch']},
  meteor:{n:'Meteors',from:16,dmg:29,h:6,r:28,v:235,c:22,mark:['soot','gash','soot']},
  piano:{n:'Pianos',from:21,dmg:36,h:8,r:36,v:0,c:34,warn:1.1,drop:1,mark:['key','tear','bump']}};
