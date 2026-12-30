@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CODE=$1 OUT=$(realpath -m "$2") SDK=${ANDROID_HOME:?ANDROID_HOME is not set}
-BT=$(ls -d "$SDK"/build-tools/[0-9]* | grep -v -- - | sort -V | tail -1)
+BT=$(ls -d "$SDK"/build-tools/[0-9]* | grep -vE -- '-(rc|alpha|beta)[0-9]*$' | sort -V | tail -1)
 JAR=$(ls -d "$SDK"/platforms/android-[0-9]*/android.jar | sort -V | tail -1)
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/assets" "$W/classes" "$W/dex" "$(dirname "$OUT")"
