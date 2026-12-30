@@ -1,0 +1,33 @@
+# Protect the Buddy
+
+A browser game that flips the ragdoll-smashing genre around: instead of hurting the doll, you keep him alive.
+
+Buddy is a patchwork ragdoll who runs around in a panic while tomatoes, anvils, rockets, pianos and bosses come at him.
+
+## Play it
+
+Open `index.html` in a browser. There is nothing to install or build.
+
+## How it works
+
+- **Drag** anywhere to move your tool around Buddy. Swing fast for a "Smack!" and extra coins.
+- **Grab** Buddy to pull him out of the way. Your tool is put away while you hold him.
+- **Tools break.** Each block costs durability, and heavier attacks cost more. When a tool breaks, equip a spare or something else.
+- **Health carries over** between waves. Soup and first aid heal him.
+- **Every fifth wave is a boss.** Knock attacks back at it to win. Bosses drop gems for the best tools, armor and cosmetics.
+
+There are 20 tools, 5 armors, 4 helpers, 5 gadgets, 83 cosmetics, 12 attacks and 4 bosses.
+
+## Files
+
+| File | What's in it |
+|---|---|
+| `js/data.js` | Prices, strength, durability, attacks, bosses, cosmetics, voice lines |
+| `js/art.js` | Every drawing (all art is code, no image files) |
+| `js/game.js` | Rules, ragdoll physics, shop, saving |
+| `style.css` | Menus and buttons |
+| `voice/` | Where voice files go |
+
+Progress is saved in the browser you play in.
+
+The character, art and sounds are original. This project is not affiliated with Kick the Buddy.

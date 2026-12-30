@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Protect the Buddy</title>
+<meta name="claude:search" content="An arcade defense game, a protective twist on ragdoll-smashing stress games. The player drags tools such as a frying pan, umbrella or vault door around Buddy, a patchwork ragdoll who runs around in panic, to block waves of tomatoes, anvils, rockets and bosses. Tools wear out, health carries over, and coins and boss gems buy armor, helpers and dozens of cosmetics. Cartoon teahouse look.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c" aria-label="Game area: drag to move your tool around Buddy"></canvas>
+<div id="hud">
+ <div class="meter"><i id="hp"></i><span id="hpt">Buddy</span></div>
+ <div class="coins" id="coins" aria-label="Coins">0</div>
+ <div class="coins" id="gems">0</div>
+ <button id="snd" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sw" d="M17 9q2 3 0 6M20 7q3.5 5 0 10"/></svg></button>
+ <button id="pz" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+</div>
+<div id="belt" hidden></div>
+<div id="bar" hidden></div>
+<section id="panel">
+ <div><h1 id="ttl">Protect the Buddy</h1><p id="sub">Everything wants to squash him. Drag your tool to stop it.</p></div>
+ <div id="tabs" role="tablist"></div>
+ <div id="subs" hidden></div>
+ <div id="list"></div>
+ <button id="go" class="big">Start wave 1</button>
+</section>
+<div id="pause" hidden><h2>Paused</h2><button id="res">Keep guarding</button><button id="quit">Back to the shop</button></div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+</body></html>
