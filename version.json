@@ -1,6 +1,12 @@
 {
- "build": 6,
+ "build": 7,
  "log": [
+  {
+   "build": 7,
+   "notes": [
+    "Endless gems are back up: 4 at 5 minutes, 6 more at 10, 8 more at 15"
+   ]
+  },
   {
    "build": 6,
    "notes": [
@@ -53,7 +59,7 @@
   "js/data.js": "64d7227b10ac2ad1",
   "js/art.js": "2d92366feb00a40d",
   "js/wardrobe.js": "cc711d41aea8d11d",
-  "js/game.js": "64e7377ba6247a74",
+  "js/game.js": "e82381f62fb18f5a",
   "js/update.js": "c59b4ad40f36f8b6"
  }
 }

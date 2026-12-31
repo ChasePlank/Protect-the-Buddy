@@ -52,7 +52,7 @@ function bank(n,a,b){n=Math.round(n);S.coins+=n;G.earn+=n;pop(a,b,'+'+n,'#ffe25a
 function wear(n){const i=S.inv[S.sh];if(!i||G.giant>0)return;i.hp-=n;if(i.hp<=0){const t=toolOf(S.sh);burst(D.x,D.y,'#c5d0d8',16,280);burst(D.x,D.y,'#ffe25a',8,200);SFX.snap();G.shake=9;pop(D.x,D.y-26,t.n+(t.gem?' needs repair!':' broke!'),'#ff8d7d',22);talk('broke');if(i.n>1){i.n--;i.hp=t.dur}else if(t.gem)i.hp=0;else delete S.inv[S.sh];S.sh='';G.broke=1;belt()}else beltHp()}
 const wearOf=d=>1+d.dmg*.2+d.h*.9;
 /* Endless mode: no waves or bosses, difficulty follows the clock instead. Every 25 seconds counts as one wave harder, starting from the easiest. */
-const CHUNK=300,lvl=()=>G.endless?1+G.time/25:S.w,payRate=()=>(G.endless?.5+Math.floor(G.time/60)*.05:1)*(G.gold>0?3:1),chunkGems=n=>n*2,clockText=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+const CHUNK=300,lvl=()=>G.endless?1+G.time/25:S.w,payRate=()=>(G.endless?.5+Math.floor(G.time/60)*.05:1)*(G.gold>0?3:1),chunkGems=n=>2+n*2,clockText=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function startEndless(){wake();S.mid=1;S.start={hp:S.hp,marks:S.marks.map(m=>({...m}))};S.hp=100;S.marks=[]; /* a run has its own full health; endRun puts back what he had */
  Object.assign(G,{mode:'play',endless:true,time:0,minute:0,met:1,atk:[],queue:Infinity,gap:1.7,next:1.4,combo:0,earn:0,gems:0,bub:0,slow:0,boss:null,ko:0,end:0,sent:9,fresh:null,room:0});
  resetPlay();banner('Endless',tool().w?'Hold out as long as you can':'No tool equipped!');ui()}
