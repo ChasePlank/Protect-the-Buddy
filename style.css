@@ -78,3 +78,5 @@ button:disabled{cursor:default}.bs button:disabled{background:#dcc9a6;color:#6d5
 /* endless */
 #inf{flex:none;width:92px;background:#4fd3f0;color:var(--ink);font-weight:900;line-height:1.1;padding:0}#inf small{display:block;font-size:13px}
 .start{gap:6px}.start #go{font-size:18px;padding:0 4px;line-height:1.1}#prev,#next{width:44px}
+/* gadget bar: scrolls when you carry a lot */
+#bar{overflow-x:auto;scrollbar-width:none;padding-top:10px}#bar button{min-width:56px}#bar span{color:#fff;margin:auto;font-weight:900;min-height:66px;display:grid;place-items:center}#belt{bottom:80px}

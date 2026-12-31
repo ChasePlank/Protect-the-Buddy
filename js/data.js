@@ -44,7 +44,12 @@ const GADG = [
  {id:'tape',n:'Duct tape',s:'Tape',c:90,d:'Mends 500 durability on the tool in use, mid-wave.'},
  {id:'bubble',n:'Bubble',c:70,d:'Nothing gets in for 5 seconds.'},
  {id:'clock',n:'Slow-mo',s:'Slow',c:60,d:'Slows time for 6 seconds.'},
- {id:'horn',n:'Air horn',s:'Horn',c:110,d:'Blasts everything off the screen.'}];
+ {id:'horn',n:'Air horn',s:'Horn',c:110,d:'Blasts everything off the screen.'},
+ {id:'giant',n:'Giant potion',s:'Giant',gem:2,d:'Your tool grows huge for 12 seconds. It stops anything and doesn\'t wear out.'},
+ {id:'gold',n:'Golden hour',s:'Gold',gem:2,d:'Triple coins for 30 seconds.'},
+ {id:'decoy',n:'Cardboard Buddy',s:'Decoy',gem:3,d:'Attacks go for the cutout for 12 seconds. Bosses aren\'t fooled.'},
+ {id:'hole',n:'Black hole',s:'Hole',gem:3,d:'Swallows attacks for 6 seconds, but not a boss\'s own.'},
+ {id:'angel',n:'Second chance',s:'Saved',gem:5,auto:1,d:'Works by itself: if Buddy is flattened, he gets back up with 50 health. Once per wave or run.'}];
 
 /* Cosmetics: [id, name, coins] or [id, name, 0, gems]. The art for each id lives in art.js. */
 const STYLE = {

@@ -1,4 +1,3 @@
-Endless mode: no waves, no bosses, just the clock. It starts gently and keeps getting harder
-Coin pay rises every minute you last, with a bonus each minute
-Every 5 minutes in one endless run earns gems, and each set is bigger than the last
-Free soup or duct tape every 2 minutes of a run
+Five new gadgets that cost gems: Giant potion, Golden hour, Cardboard Buddy, Black hole and Second chance
+Endless runs always start at full health. Your health in the normal waves is left as it was
+Endless gems are harder to earn: 2 at 5 minutes, 4 more at 10, 6 more at 15
